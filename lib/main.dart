@@ -3,19 +3,27 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/clubs_provider.dart';
+import 'repositories/admin_repository.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/club_repository.dart';
 
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://ayzblvretzqsjggsfeua.supabase.co');
-const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: 'sb_publishable_RnjFC6ypAPROTuMSif667g_4bBUm8x6');
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthProvider(AuthRepository()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider(AuthRepository())),
+        ChangeNotifierProvider(create: (_) => ClubsProvider(ClubRepository())),
+        ChangeNotifierProvider(create: (_) => AdminProvider(AdminRepository())),
+      ],
       child: const MarcaJogoApp(),
     ),
   );
