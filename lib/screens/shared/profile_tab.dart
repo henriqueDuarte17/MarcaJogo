@@ -1,5 +1,16 @@
 import 'package:flutter/material.dart';
 
+class ProfileTab extends StatelessWidget {
+  const ProfileTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Perfil (em construção)'),
+    );
+  }
+}
+
 /// Ecrã temporário para os ecrãs que ainda não estão feitos.
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({super.key, required this.title});

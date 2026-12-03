@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
-import '../shared/tab_placeholder.dart';
+import '../shared/tab_placeholders.dart';
 import 'manager_dashboard_tab.dart';
 
 class ManagerHome extends StatelessWidget {

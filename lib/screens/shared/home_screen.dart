@@ -1,54 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-/// Um separador da barra de navegação inferior.
-class NavTab {
-  const NavTab({
-    required this.label,
-    required this.icon,
-    required this.selectedIcon,
-    required this.page,
-  });
+import '../../models/app_user.dart';
+import '../../providers/auth_provider.dart';
+import '../manager/manager_home.dart';
+import '../player/player_home.dart';
 
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
-  final Widget page;
-}
-
-/// Estrutura comum às 3 homes: corpo com o separador atual + barra inferior.
-/// Cada perfil só muda a lista de separadores.
-class RoleShell extends StatefulWidget {
-  const RoleShell({super.key, required this.tabs});
-
-  final List<NavTab> tabs;
-
-  @override
-  State<RoleShell> createState() => _RoleShellState();
-}
-
-class _RoleShellState extends State<RoleShell> {
-  int _index = 0; // separador selecionado (como o `index` da aula 6)
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // IndexedStack mantém os separadores vivos (não perdem o estado)
-      body: IndexedStack(
-        index: _index,
-        children: [for (final tab in widget.tabs) tab.page],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          for (final tab in widget.tabs)
-            NavigationDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selectedIcon),
-              label: tab.label,
-            ),
-        ],
-      ),
-    );
+    // Vamos buscar o utilizador autenticado
+    final user = context.watch<AuthProvider>().user;
+
+    // Se o utilizador não estiver carregado (impossível se passou na rota, mas por segurança):
+    if (user == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // Encaminhar para o ecrã correto de acordo com a role
+    switch (user.role) {
+      case UserRole.player:
+        return const PlayerHome();
+      case UserRole.manager:
+        return const ManagerHome();
+      case UserRole.admin:
+        // Se ainda não tiver o AdminHome criado, mostramos um placeholder
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Admin'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.logout),
+                onPressed: () => context.read<AuthProvider>().signOut(),
+              ),
+            ],
+          ),
+          body: const Center(child: Text('Painel de Administração')),
+        );
+    }
   }
 }

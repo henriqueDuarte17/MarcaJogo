@@ -7,7 +7,7 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/shared/home_screen.dart';
 import '../screens/shared/profile_tab.dart';
-import '../screens/shared/role_shell.dart';
+import '../screens/shared/splash_screen.dart';
 
 //DEFINE AS ROTAS PUBLICAS, FAZ A LISTA DAS ROTAS QUE NÃO PRECISAM DE AUTENTICAÇÃO
 const _publicRoutes = ['/login', '/register', '/forgot-password'];
