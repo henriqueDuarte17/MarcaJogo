@@ -1,69 +1,85 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../models/app_user.dart';
 import '../providers/auth_provider.dart';
+import '../providers/club_detail_provider.dart';
+import '../repositories/club_repository.dart';
+import '../repositories/court_repository.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/player/club_detail_screen.dart';
 import '../screens/shared/home_screen.dart';
-import '../screens/shared/profile_tab.dart';
+import '../screens/shared/profile_tab.dart'; // O PlaceholderScreen foi movido para dentro do profile_tab.dart
 import '../screens/shared/splash_screen.dart';
 
-//DEFINE AS ROTAS PUBLICAS, FAZ A LISTA DAS ROTAS QUE NÃO PRECISAM DE AUTENTICAÇÃO
 const _publicRoutes = ['/login', '/register', '/forgot-password'];
 
 GoRouter createRouter(AuthProvider auth) {
   return GoRouter(
-      initialLocation: '/splash',
-      refreshListenable: auth,
-      redirect: (context, state) {
-        final location = state.matchedLocation;
-        //verifica se ha sessão guardada
-        if (auth.isLoading) return location == '/splash' ? null : '/splash';
+    initialLocation: '/splash',
+    // Sempre que o AuthProvider chama notifyListeners(), o router volta a
+    // correr o redirect. É isto que faz o login/logout navegar sozinho.
+    refreshListenable: auth,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
 
-        //se não tiver sessão guardada e tetar aceder aos ecrãs privados o router manda o para o ecrã de login
-        if (!auth.isLoggedIn) {
-          return _publicRoutes.contains(location) ? null : '/login';
-        }
-        //se um utilizador fizer login o router redireciona-o para a home page
-        if (_publicRoutes.contains(location) || location == '/splash') {
-          return '/home';
-        }
-        //Segurança: garante que se um utilizador tentar aceder a zonas de admin ou manager é redirecionado para a home page
-        final role = auth.user!.role;
-        if (location.startsWith('/admin') && role != UserRole.admin) {
-          return '/home';
-        }
-        if (location.startsWith('/manager') && role != UserRole.manager) {
-          return '/home';
-        }
+      // 1) Ainda a verificar se há sessão guardada
+      if (auth.isLoading) return location == '/splash' ? null : '/splash';
 
-        return null;
-      },
-      routes: [
-        GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
-        GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-        GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
-        GoRoute(
-          path: '/forgot-password',
-          builder: (context, state) => const ForgotPasswordScreen(),
+      // 2) Sem sessão: só pode ver as rotas públicas
+      if (!auth.isLoggedIn) {
+        return _publicRoutes.contains(location) ? null : '/login';
+      }
+
+      // 3) Com sessão: não volta ao login/registo/splash
+      if (_publicRoutes.contains(location) || location == '/splash') {
+        return '/home';
+      }
+
+      // 4) Proteção por perfil
+      final role = auth.user!.role;
+      if (location.startsWith('/admin') && role != UserRole.admin) {
+        return '/home';
+      }
+      if (location.startsWith('/manager') && role != UserRole.manager) {
+        return '/home';
+      }
+
+      return null; // sem redirecionamento
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
       GoRoute(
+        path: '/club/:id',
+        // O provider é criado aqui, só para este ecrã, já com o id do clube
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => ClubDetailProvider(
+            ClubRepository(),
+            CourtRepository(),
+            state.pathParameters['id']!,
+          )..load(),
+          child: const ClubDetailScreen(),
+        ),
+      ),
+      GoRoute(
         path: '/admin',
         builder: (context, state) =>
-            const PlaceholderScreen(title: 'Painel de administração'),
+        const PlaceholderScreen(title: 'Painel de administração'),
       ),
       GoRoute(
         path: '/manager',
         builder: (context, state) =>
-            const PlaceholderScreen(title: 'Gerir o meu clube'),
-      ), //diz ao router que URL corresponde a cada ecrã visual
+        const PlaceholderScreen(title: 'Gerir o meu clube'),
+      ),
     ],
   );
 }
-
-
-
-
-

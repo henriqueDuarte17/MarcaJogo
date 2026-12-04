@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
+
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Perfil (em construção)'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Perfil'),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Perfil (em construção)'),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () {
+                context.read<AuthProvider>().signOut();
+              },
+              icon: const Icon(Icons.logout),
+              label: const Text('Terminar Sessão'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

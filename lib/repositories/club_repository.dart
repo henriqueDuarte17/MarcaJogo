@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/club.dart';
 
+/// Acesso à tabela `clubs`.
 /// um jogador só recebe clubes aprovados, um gestor recebe também os seus.
 class ClubRepository {
   final SupabaseClient _client = Supabase.instance.client;
@@ -25,5 +26,11 @@ class ClubRepository {
         .eq('manager_id', managerId)
         .order('name');
     return data.map((json) => Club.fromJson(json)).toList();
+  }
+
+  /// Um clube pelo id. Se o RLS não deixar ver, devolve erro.
+  Future<Club> fetchClub(String id) async {
+    final data = await _client.from('clubs').select(_select).eq('id', id).single();
+    return Club.fromJson(data);
   }
 }

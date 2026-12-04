@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/club.dart';
@@ -81,7 +82,7 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // 2) Erro
+    // 2) Erro (sem rede, por exemplo)
     if (provider.error != null && !provider.hasClubs) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -122,9 +123,7 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
       itemCount: filtered.length,
       itemBuilder: (context, index) => ClubCard(
         club: filtered[index],
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Detalhe do clube em breve')),
-        ),
+        onTap: () => context.push('/club/${filtered[index].id}'),
       ),
     );
   }
