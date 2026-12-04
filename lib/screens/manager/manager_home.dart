@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
 import '../shared/tab_placeholders.dart';
+import 'manager_clubs_tab.dart';
 import 'manager_dashboard_tab.dart';
 
 class ManagerHome extends StatelessWidget {
@@ -22,7 +23,7 @@ class ManagerHome extends StatelessWidget {
           label: 'Campos',
           icon: Icons.stadium_outlined,
           selectedIcon: Icons.stadium,
-          page: TabPlaceholder(title: 'Gerir campos', icon: Icons.stadium_outlined),
+          page: ManagerClubsTab(),
         ),
         NavTab(
           label: 'Reservas',

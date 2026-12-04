@@ -9,6 +9,9 @@ import '../repositories/court_repository.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/manager/create_club_screen.dart';
+import '../screens/manager/create_court_screen.dart';
+import '../screens/manager/manager_club_detail_screen.dart';
 import '../screens/player/club_detail_screen.dart';
 import '../screens/shared/home_screen.dart';
 import '../screens/shared/profile_tab.dart'; // O PlaceholderScreen foi movido para dentro do profile_tab.dart
@@ -79,6 +82,25 @@ GoRouter createRouter(AuthProvider auth) {
         path: '/manager',
         builder: (context, state) =>
         const PlaceholderScreen(title: 'Gerir o meu clube'),
+      ),
+      GoRoute(
+        path: '/manager/create-club',
+        builder: (context, state) => const CreateClubScreen(),
+      ),
+      GoRoute(
+        path: '/manager/club/:id',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => ClubDetailProvider(
+            ClubRepository(),
+            CourtRepository(),
+            state.pathParameters['id']!,
+          )..load(),
+          child: const ManagerClubDetailScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/manager/club/:id/create-court',
+        builder: (context, state) => CreateCourtScreen(clubId: state.pathParameters['id']!),
       ),
     ],
   );

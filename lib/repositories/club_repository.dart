@@ -33,4 +33,22 @@ class ClubRepository {
     final data = await _client.from('clubs').select(_select).eq('id', id).single();
     return Club.fromJson(data);
   }
+
+  /// Criar um novo clube
+  Future<void> createClub({
+    required String managerId,
+    required String name,
+    required String city,
+    required String address,
+    String? phone,
+  }) async {
+    await _client.from('clubs').insert({
+      'manager_id': managerId,
+      'name': name,
+      'city': city,
+      'address': address,
+      'phone': phone,
+      'is_approved': false,
+    });
+  }
 }
