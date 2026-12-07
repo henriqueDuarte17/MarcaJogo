@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app_user.dart';
+import '../models/court.dart';
 import '../providers/auth_provider.dart';
 import '../providers/club_detail_provider.dart';
 import '../repositories/club_repository.dart';
@@ -13,6 +14,7 @@ import '../screens/manager/create_club_screen.dart';
 import '../screens/manager/create_court_screen.dart';
 import '../screens/manager/manager_club_detail_screen.dart';
 import '../screens/player/club_detail_screen.dart';
+import '../screens/player/court_booking_screen.dart';
 import '../screens/shared/home_screen.dart';
 import '../screens/shared/profile_tab.dart'; // O PlaceholderScreen foi movido para dentro do profile_tab.dart
 import '../screens/shared/splash_screen.dart';
@@ -72,6 +74,10 @@ GoRouter createRouter(AuthProvider auth) {
           )..load(),
           child: const ClubDetailScreen(),
         ),
+      ),
+      GoRoute(
+        path: '/club/:id/book',
+        builder: (context, state) => CourtBookingScreen(court: state.extra as Court),
       ),
       GoRoute(
         path: '/admin',

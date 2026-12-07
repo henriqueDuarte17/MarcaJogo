@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/club_detail_provider.dart';
@@ -85,9 +86,7 @@ class ClubDetailScreen extends StatelessWidget {
             for (final court in provider.courts)
               CourtCard(
                 court: court,
-                onViewSlots: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Reservas em breve')),
-                ),
+                onViewSlots: () => context.push('/club/${club.id}/book', extra: court),
               ),
         ],
       ),

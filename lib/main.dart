@@ -10,11 +10,17 @@ import 'repositories/admin_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/club_repository.dart';
 
+import 'package:intl/date_symbol_data_local.dart'; // importação do intl
+
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Inicializa a formatação de datas em português
+  await initializeDateFormatting('pt_PT', null);
+  
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   runApp(
