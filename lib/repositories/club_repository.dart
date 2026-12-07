@@ -48,7 +48,12 @@ class ClubRepository {
       'city': city,
       'address': address,
       'phone': phone,
-      'is_approved': false,
+      'is_approved': true, //  CLUBES SÃO APROVADOS POR DEFEITO
     });
+  }
+
+  /// Eliminar um clube
+  Future<void> deleteClub(String id) async {
+    await _client.from('clubs').delete().eq('id', id);
   }
 }

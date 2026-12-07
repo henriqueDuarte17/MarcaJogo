@@ -86,7 +86,7 @@ class _ManagerDashboardTabState extends State<ManagerDashboardTab> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Text('O meu clube', style: theme.textTheme.titleMedium),
+                  Text('Os meus clubes', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 6),
                   for (final club in myClubs)
                     ClubCard(

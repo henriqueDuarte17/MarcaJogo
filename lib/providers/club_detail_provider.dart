@@ -33,4 +33,15 @@ class ClubDetailProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> deleteClub() async {
+    await _clubs.deleteClub(clubId);
+  }
+
+  Future<void> deleteCourt(String courtId) async {
+    await _courts.deleteCourt(courtId);
+    // Removemos da lista local para atualizar a interface imediatamente sem precisar de ir à base de dados de novo
+    courts.removeWhere((c) => c.id == courtId);
+    notifyListeners();
+  }
 }

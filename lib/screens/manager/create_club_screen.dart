@@ -53,7 +53,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Clube criado com sucesso e aguarda aprovação!')),
+        const SnackBar(content: Text('Clube criado com sucesso!')),
       );
       context.pop(); // Voltar à tab dos clubes
     } catch (e) {

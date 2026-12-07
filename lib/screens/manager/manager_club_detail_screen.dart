@@ -30,6 +30,46 @@ class ManagerClubDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(club.name),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            tooltip: 'Eliminar Clube',
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Eliminar Clube?'),
+                  content: const Text(
+                      'Esta ação não pode ser desfeita. Todos os campos e reservas associadas serão apagados.'),
+                  actions: [
+                    TextButton(onPressed: () => ctx.pop(false), child: const Text('Cancelar')),
+                    FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                      onPressed: () => ctx.pop(true),
+                      child: const Text('Eliminar'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm == true && context.mounted) {
+                try {
+                  await provider.deleteClub();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Clube eliminado.')),
+                    );
+                    context.pop(); // Volta à lista de clubes
+                  }
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Erro ao eliminar: $e')),
+                  );
+                }
+              }
+            },
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -69,7 +109,49 @@ class ManagerClubDetailScreen extends StatelessWidget {
               child: Center(child: Text('Ainda não tens campos neste clube.')),
             )
           else
-            ...provider.courts.map((court) => CourtCard(court: court, onViewSlots: () {})),
+            ...provider.courts.map((court) => Row(
+                  children: [
+                    Expanded(child: CourtCard(court: court, onViewSlots: () {})),
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.grey),
+                      tooltip: 'Eliminar campo',
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Eliminar Campo?'),
+                            content: Text('Tem a certeza que deseja eliminar o ${court.name}?'),
+                            actions: [
+                              TextButton(onPressed: () => ctx.pop(false), child: const Text('Cancelar')),
+                              FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                                onPressed: () => ctx.pop(true),
+                                child: const Text('Eliminar'),
+                              ),
+                            ],
+                          ),
+                        );
+
+                        if (confirm == true) {
+                          try {
+                            await provider.deleteCourt(court.id);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Campo eliminado.')),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Erro ao eliminar: $e')),
+                              );
+                            }
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                )),
         ],
       ),
     );

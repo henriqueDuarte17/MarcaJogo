@@ -41,4 +41,9 @@ class CourtRepository {
       'is_active': true,
     });
   }
+
+  /// Eliminar um campo
+  Future<void> deleteCourt(String id) async {
+    await _client.from('courts').delete().eq('id', id);
+  }
 }
