@@ -19,12 +19,15 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   final _priceCtrl = TextEditingController();
   final _openTimeCtrl = TextEditingController(text: '09:00');
   final _closeTimeCtrl = TextEditingController(text: '22:00');
-  final _surfaceCtrl = TextEditingController();
 
   String _sport = 'padel';
   bool _isCovered = false;
   int _slotMinutes = 90;
   bool _isLoading = false;
+
+  // so existe um tipo de piso possível para padel
+  int _quantity = 1;
+  String _surface = 'Relva Sintética'; // Valor por defeito para padel
 
   @override
   void dispose() {
@@ -32,7 +35,6 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
     _priceCtrl.dispose();
     _openTimeCtrl.dispose();
     _closeTimeCtrl.dispose();
-    _surfaceCtrl.dispose();
     super.dispose();
   }
 
@@ -42,27 +44,41 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await CourtRepository().createCourt(
-        clubId: widget.clubId,
-        name: _nameCtrl.text.trim(),
-        sport: _sport,
-        isCovered: _isCovered,
-        pricePerHour: double.parse(_priceCtrl.text.trim().replaceAll(',', '.')),
-        openTime: _openTimeCtrl.text.trim(),
-        closeTime: _closeTimeCtrl.text.trim(),
-        slotMinutes: _slotMinutes,
-        surface: _surfaceCtrl.text.trim(),
-      );
+      final baseName = _nameCtrl.text.trim();
+      final price = double.parse(_priceCtrl.text.trim().replaceAll(',', '.'));
+      final open = _openTimeCtrl.text.trim();
+      final close = _closeTimeCtrl.text.trim();
+
+      // criar os campos em ciclo, consoante a quantidade selecionada
+      for (int i = 1; i <= _quantity; i++) {
+        // Se criar mais do que 1 campo, os campos vao ter o nome escrito e a frente o numero crescente
+        final courtName = _quantity == 1 ? baseName : '$baseName $i';
+
+        await CourtRepository().createCourt(
+          clubId: widget.clubId,
+          name: courtName,
+          sport: _sport,
+          isCovered: _isCovered,
+          pricePerHour: price,
+          openTime: open,
+          closeTime: close,
+          slotMinutes: _slotMinutes,
+          surface: _surface,
+        );
+      }
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Campo criado com sucesso!')),
+        SnackBar(
+            content: Text(_quantity == 1
+                ? 'Campo criado com sucesso!'
+                : '$_quantity campos criados com sucesso!')),
       );
       context.pop(); // Voltar ao detalhe do clube
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao criar campo: $e')),
+        SnackBar(content: Text('Erro ao criar campo(s): $e')),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -72,7 +88,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Adicionar Novo Campo')),
+      appBar: AppBar(title: const Text('Adicionar Campos')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -84,13 +100,38 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
-                      controller: _nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Nome do Campo (ex: Campo 1, Central, etc)',
-                        prefixIcon: Icon(Icons.sports_tennis),
-                      ),
-                      validator: (v) => Validators.notEmpty(v, field: 'Nome'),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: TextFormField(
+                            controller: _nameCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Nome (ex: Campo, Central)',
+                              prefixIcon: Icon(Icons.sports_tennis),
+                            ),
+                            validator: (v) => Validators.notEmpty(v, field: 'Nome'),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          flex: 1,
+                          child: TextFormField(
+                            initialValue: '1',
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Quantidade',
+                              prefixIcon: Icon(Icons.numbers),
+                            ),
+                            onChanged: (val) => _quantity = int.tryParse(val) ?? 1,
+                            validator: (v) {
+                              final q = int.tryParse(v ?? '');
+                              if (q == null || q < 1) return 'Inválido';
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -103,26 +144,36 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                               DropdownMenuItem(value: 'padel', child: Text('Padel')),
                               DropdownMenuItem(value: 'tenis', child: Text('Ténis')),
                             ],
-                            onChanged: (val) => setState(() => _sport = val!),
+                            onChanged: (val) {
+                              setState(() {
+                                _sport = val!;
+                                // Ajusta automaticamente as superfícies ao mudar de desporto
+                                if (_sport == 'padel') {
+                                  _surface = 'Relva Sintética';
+                                } else {
+                                  _surface = 'Piso Duro'; // Piso por defeito para ténis
+                                }
+                              });
+                            },
                           ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
-                          child: TextFormField(
-                            controller: _priceCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'Preço/Hora (€)',
-                              prefixIcon: Icon(Icons.euro),
-                            ),
-                            validator: (v) {
-                              final empty = Validators.notEmpty(v, field: 'Preço');
-                              if (empty != null) return empty;
-                              if (double.tryParse(v!.replaceAll(',', '.')) == null) {
-                                return 'Preço inválido';
-                              }
-                              return null;
-                            },
+                          child: DropdownButtonFormField<String>(
+                            value: _surface,
+                            decoration: const InputDecoration(labelText: 'Piso / Superfície', prefixIcon: Icon(Icons.layers)),
+                            items: _sport == 'padel'
+                                ? const [
+                                    DropdownMenuItem(value: 'Relva Sintética', child: Text('Relva Sintética')),
+                                  ]
+                                : const [
+                                    DropdownMenuItem(value: 'Piso Duro', child: Text('Piso Duro')),
+                                    DropdownMenuItem(value: 'Relva', child: Text('Relva')),
+                                    DropdownMenuItem(value: 'Terra Batida', child: Text('Terra Batida')),
+                                  ],
+                            onChanged: _sport == 'padel'
+                                ? null // No Padel a opção bloqueia na Relva Sintética
+                                : (val) => setState(() => _surface = val!),
                           ),
                         ),
                       ],
@@ -168,15 +219,26 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                             onChanged: (val) => setState(() => _slotMinutes = val!),
                           ),
                         ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _priceCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: const InputDecoration(
+                              labelText: 'Preço/Hora (€)',
+                              prefixIcon: Icon(Icons.euro),
+                            ),
+                            validator: (v) {
+                              final empty = Validators.notEmpty(v, field: 'Preço');
+                              if (empty != null) return empty;
+                              if (double.tryParse(v!.replaceAll(',', '.')) == null) {
+                                return 'Preço inválido';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
                       ],
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _surfaceCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Piso / Superfície (ex: Alcatifa, Terra Batida)',
-                        prefixIcon: Icon(Icons.layers),
-                      ),
                     ),
                     const SizedBox(height: 16),
                     SwitchListTile(
@@ -194,7 +256,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Guardar Campo'),
+                          : const Text('Guardar Campo(s)'),
                     ),
                   ],
                 ),
