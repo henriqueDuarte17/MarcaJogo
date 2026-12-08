@@ -44,7 +44,7 @@ class BookingRepository {
   Future<List<Booking>> fetchMyBookings(String playerId) async {
     final data = await _client
         .from('bookings')
-        .select()
+        .select('*, courts(name, clubs(name))')
         .eq('player_id', playerId)
         .order('start_time', ascending: true);
 

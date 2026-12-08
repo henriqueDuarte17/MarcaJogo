@@ -7,6 +7,10 @@ class Booking {
   final double price;
   final String status;
   final DateTime createdAt;
+  
+  // Dados extraídos através de um JOIN no Supabase
+  final String? courtName;
+  final String? clubName;
 
   const Booking({
     required this.id,
@@ -17,9 +21,14 @@ class Booking {
     required this.price,
     required this.status,
     required this.createdAt,
+    this.courtName,
+    this.clubName,
   });
 
   factory Booking.fromJson(Map<String, dynamic> json) {
+    final court = json['courts'] as Map<String, dynamic>?;
+    final club = court?['clubs'] as Map<String, dynamic>?;
+
     return Booking(
       id: json['id'] as String,
       courtId: json['court_id'] as String,
@@ -29,6 +38,8 @@ class Booking {
       price: (json['price'] as num).toDouble(),
       status: json['status'] as String,
       createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      courtName: court?['name'] as String?,
+      clubName: club?['name'] as String?,
     );
   }
 }

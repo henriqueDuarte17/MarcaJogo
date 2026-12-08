@@ -6,8 +6,10 @@ import 'app.dart';
 import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/clubs_provider.dart';
+import 'providers/player_bookings_provider.dart';
 import 'repositories/admin_repository.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/booking_repository.dart';
 import 'repositories/club_repository.dart';
 
 import 'package:intl/date_symbol_data_local.dart'; // importação do intl
@@ -29,6 +31,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthRepository())),
         ChangeNotifierProvider(create: (_) => ClubsProvider(ClubRepository())),
         ChangeNotifierProvider(create: (_) => AdminProvider(AdminRepository())),
+        ChangeNotifierProvider(create: (_) => PlayerBookingsProvider(BookingRepository())),
       ],
       child: const MarcaJogoApp(),
     ),

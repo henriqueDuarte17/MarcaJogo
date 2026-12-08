@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
 import '../shared/tab_placeholders.dart';
+import 'player_bookings_tab.dart';
 import 'player_clubs_tab.dart';
 
 class PlayerHome extends StatelessWidget {
@@ -28,8 +29,7 @@ class PlayerHome extends StatelessWidget {
           label: 'Reservas',
           icon: Icons.calendar_month_outlined,
           selectedIcon: Icons.calendar_month,
-          page: TabPlaceholder(
-              title: 'As minhas reservas', icon: Icons.calendar_month_outlined),
+          page: PlayerBookingsTab(),
         ),
         NavTab(
           label: 'Perfil',
