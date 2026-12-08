@@ -51,6 +51,23 @@ class BookingRepository {
     return data.map((json) => Booking.fromJson(json)).toList();
   }
 
+  /// Obter reservas dos clubes geridos pelo manager_id para um dia em específico.
+  Future<List<Booking>> fetchManagerBookingsByDate(String managerId, DateTime date) async {
+    final startOfDay = DateTime(date.year, date.month, date.day).toIso8601String();
+    final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59).toIso8601String();
+
+    final data = await _client
+        .from('bookings')
+        // Junta bookings -> courts -> clubs e filtra pelo manager_id lá na ponta
+        .select('*, courts!inner(name, club_id, clubs!inner(name, manager_id))')
+        .eq('courts.clubs.manager_id', managerId)
+        .gte('start_time', startOfDay)
+        .lte('start_time', endOfDay)
+        .order('start_time', ascending: true);
+
+    return data.map((json) => Booking.fromJson(json)).toList();
+  }
+
   /// Cancelar reserva
   Future<void> cancelBooking(String bookingId) async {
     await _client

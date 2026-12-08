@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/clubs_provider.dart';
+import '../../providers/manager_bookings_provider.dart';
 import '../../widgets/club_card.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/state_views.dart';
@@ -23,7 +24,10 @@ class _ManagerDashboardTabState extends State<ManagerDashboardTab> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final user = context.read<AuthProvider>().user;
-      if (user != null) context.read<ClubsProvider>().loadMine(user.id);
+      if (user != null) {
+        context.read<ClubsProvider>().loadMine(user.id);
+        context.read<ManagerBookingsProvider>().loadBookingsForDate(user.id, DateTime.now());
+      }
     });
   }
 
@@ -80,8 +84,12 @@ class _ManagerDashboardTabState extends State<ManagerDashboardTab> {
                             value: '$totalCourts', label: 'Campos', highlighted: true),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
-                        child: StatCard(value: '—', label: 'Reservas hoje'),
+                      Expanded(
+                        // O 'watch' aqui garante que as "reservas de hoje" vao ser atualizadas!
+                        child: StatCard(
+                          value: '${context.watch<ManagerBookingsProvider>().bookings.where((b) => b.status != 'cancelada').length}', 
+                          label: 'Reservas hoje'
+                        ),
                       ),
                     ],
                   ),

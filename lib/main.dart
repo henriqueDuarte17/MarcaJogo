@@ -6,6 +6,7 @@ import 'app.dart';
 import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/clubs_provider.dart';
+import 'providers/manager_bookings_provider.dart';
 import 'providers/player_bookings_provider.dart';
 import 'repositories/admin_repository.dart';
 import 'repositories/auth_repository.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => ClubsProvider(ClubRepository())),
         ChangeNotifierProvider(create: (_) => AdminProvider(AdminRepository())),
         ChangeNotifierProvider(create: (_) => PlayerBookingsProvider(BookingRepository())),
+        ChangeNotifierProvider(create: (_) => ManagerBookingsProvider(BookingRepository())),
       ],
       child: const MarcaJogoApp(),
     ),
