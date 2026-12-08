@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_user.dart';
 // unica classe que fala diretamente com a supabase
@@ -38,4 +39,24 @@ class AuthRepository {
     await _client.from('profiles').select().eq('id', userId).single();
     return AppUser.fromJson(data);
   } //vai a tabela profiles da base de dados procurar a linha do id correspondente e retorna um objeto AppUser com os dados da linha
+
+  // Atualizar os dados do perfil (nome e avatar_url)
+  Future<void> updateProfile(String userId, String name, String? avatarUrl) async {
+    await _client.from('profiles').update({
+      'name': name,
+      'avatar_url': avatarUrl,
+    }).eq('id', userId);
+  }
+
+  // Enviar a imagem para o Supabase Storage
+  Future<String> uploadAvatar(String userId, File file) async {
+    final ext = file.path.split('.').last;
+    final fileName = '$userId-${DateTime.now().millisecondsSinceEpoch}.$ext';
+    
+    // Envia o ficheiro para o bucket 'avatars'
+    await _client.storage.from('avatars').upload(fileName, file);
+    
+    // Retorna o link público da imagem
+    return _client.storage.from('avatars').getPublicUrl(fileName);
+  }
 }

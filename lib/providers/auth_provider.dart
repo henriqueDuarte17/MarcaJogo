@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_user.dart';
@@ -90,6 +91,30 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> updateProfile(String name, String? currentAvatarUrl, {File? newAvatarFile}) {
+    return _run(() async {
+      if (user == null) return;
+      
+      String? finalUrl = currentAvatarUrl;
+      
+      // Se tivermos um ficheiro novo selecionado, vamos carregá-lo
+      if (newAvatarFile != null) {
+        finalUrl = await _repo.uploadAvatar(user!.id, newAvatarFile);
+      }
+      
+      await _repo.updateProfile(user!.id, name, finalUrl);
+      // Atualizar o objeto local do utilizador para refletir imediatamente as alterações
+      user = AppUser(
+        id: user!.id,
+        email: user!.email,
+        name: name,
+        role: user!.role,
+        isBlocked: user!.isBlocked,
+        avatarUrl: finalUrl,
+      );
+    });
+  }
+
   /// Corre uma ação com estado "ocupado" e tratamento de erros
   Future<bool> _run(Future<void> Function() action) async {
     isBusy = true;
@@ -97,12 +122,15 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await action();
-      return error == null;
+      return true; // Se chegou aqui sem crashar, é porque correu bem!
     } on AuthException catch (e) {
       error = _translate(e.message);
       return false;
-    } catch (_) {
-      error = 'Erro de ligação. Verifica a internet e tenta de novo.';
+    } on StorageException catch (e) {
+      error = 'Erro a guardar imagem: ${e.message}';
+      return false;
+    } catch (e) {
+      error = 'Erro: Verifica a tua ligação ou as permissões ($e)';
       return false;
     } finally {
       isBusy = false;
