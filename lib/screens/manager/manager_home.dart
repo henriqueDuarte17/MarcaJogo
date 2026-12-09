@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
-import '../shared/tab_placeholders.dart';
 import 'manager_bookings_tab.dart';
 import 'manager_clubs_tab.dart';
 import 'manager_dashboard_tab.dart';

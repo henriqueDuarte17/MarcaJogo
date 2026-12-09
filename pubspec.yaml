@@ -40,6 +40,9 @@ dependencies:
   intl: ^0.20.3
   image_picker: ^1.2.4
 
+  material_ui: any
+  flutter_map: any
+  latlong2: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

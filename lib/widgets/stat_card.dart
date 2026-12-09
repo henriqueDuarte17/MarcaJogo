@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cartão com um número grande e uma legenda (indicadores).
 class StatCard extends StatelessWidget {

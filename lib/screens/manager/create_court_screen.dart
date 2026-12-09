@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/validators.dart';
@@ -138,7 +138,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<String>(
-                            value: _sport,
+                            initialValue: _sport,
                             decoration: const InputDecoration(labelText: 'Desporto', prefixIcon: Icon(Icons.sports)),
                             items: const [
                               DropdownMenuItem(value: 'padel', child: Text('Padel')),
@@ -160,7 +160,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: DropdownButtonFormField<String>(
-                            value: _surface,
+                            initialValue: _surface,
                             decoration: const InputDecoration(labelText: 'Piso / Superfície', prefixIcon: Icon(Icons.layers)),
                             items: _sport == 'padel'
                                 ? const [
@@ -209,7 +209,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            value: _slotMinutes,
+                            initialValue: _slotMinutes,
                             decoration: const InputDecoration(labelText: 'Duração Slots', prefixIcon: Icon(Icons.timer)),
                             items: const [
                               DropdownMenuItem(value: 60, child: Text('60 mins')),

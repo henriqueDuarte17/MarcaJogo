@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Etiqueta de estado de um clube: aprovado ou pendente.
 class StatusChip extends StatelessWidget {

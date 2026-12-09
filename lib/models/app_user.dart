@@ -26,13 +26,22 @@ class AppUser {  //classe que guarda os dados do utilizador
 // converte o Json em objetos AppUser
   factory AppUser.fromJson(Map<String, dynamic> json) {
     return AppUser(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      email: json['email'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? 'Sem Nome',
+      email: json['email'] as String? ?? 'Sem Email',
       // byName converte 'player' no valor UserRole.player
-      role: UserRole.values.byName(json['role'] as String),
-      isBlocked: json['is_blocked'] as bool,
+      role: _parseRole(json['role'] as String?),
+      isBlocked: json['is_blocked'] as bool? ?? false,
       avatarUrl: json['avatar_url'] as String?,
     );
+  }
+
+  static UserRole _parseRole(String? roleStr) {
+    if (roleStr == null) return UserRole.player;
+    try {
+      return UserRole.values.byName(roleStr);
+    } catch (_) {
+      return UserRole.player;
+    }
   }
 }

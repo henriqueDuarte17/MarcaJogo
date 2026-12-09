@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Estado de erro com botão para tentar de novo (RC9).
 class ErrorView extends StatelessWidget {

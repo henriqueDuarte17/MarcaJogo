@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Conteúdo temporário de um separador que ainda não está feito.
 class TabPlaceholder extends StatelessWidget {

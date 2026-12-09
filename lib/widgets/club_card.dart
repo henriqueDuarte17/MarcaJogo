@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/club.dart';
 
@@ -65,7 +65,7 @@ class ClubCard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (badge != null) badge!,
+                        ?badge,
                         for (final s in sports)
                           Chip(
                             label: Text(sportLabel(s)),

@@ -14,10 +14,9 @@ class Validators { //verifica se o campo a preenhcer é vazio se for retorna uma
     if (!regex.hasMatch(value!.trim())) return 'Email inválido';
     return null;
   }
-  //verifica se a password tem pelo menos 6 caracteres e se esta preenchida
+  //verifica se a password esta preenchida
   static String? password(String? value) {
   if (value == null || value.isEmpty) return 'A password é obrigatória';
-  if (value.length < 6) return 'A password deve ter pelo menos 6 caracteres';
   return null;
   }
  //compara o que foi inserido na password com a confirmação
