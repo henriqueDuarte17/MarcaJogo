@@ -68,6 +68,11 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                                 label: 'Total Clubes',
                                 value: stats.clubs.toString(),
                               ),
+
+                              StatCard(
+                                label: 'Clubes Pendentes',
+                                value: stats.pendingClubs.toString(),
+                              ),
                               StatCard(
                                 label: 'Reservas (7d)',
                                 value: stats.bookings7d.toString(),

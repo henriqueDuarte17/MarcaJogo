@@ -1,6 +1,36 @@
 /// Nome legível de um desporto o valor que esta na base é so tenis ou padel.
 String sportLabel(String sport) => sport == 'tenis' ? 'Ténis' : 'Padel';
 
+/// Ordenações possíveis da lista de clubes (A4).
+/// Cada opção tem o texto que aparece no menu.
+enum ClubSort {
+  name('Nome (A-Z)'),
+  price('Preço mais baixo');
+
+  const ClubSort(this.label);
+  final String label;
+}
+
+/// Devolve uma NOVA lista ordenada (a original não é alterada).
+/// Está fora do ecrã para se poder testar com testes unitários (RC11).
+List<Club> sortClubs(List<Club> clubs, ClubSort sort) {
+  final sorted = [...clubs]; // cópia da lista
+  switch (sort) {
+    case ClubSort.name:
+      // toLowerCase para "alpha" e "Beta" ficarem pela ordem certa
+      sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    case ClubSort.price:
+      sorted.sort((a, b) {
+        // Clubes sem campos ativos não têm preço: vão para o fim da lista.
+        if (a.minPrice == null && b.minPrice == null) return 0;
+        if (a.minPrice == null) return 1;
+        if (b.minPrice == null) return -1;
+        return a.minPrice!.compareTo(b.minPrice!);
+      });
+  }
+  return sorted;
+}
+
 /// Uma linha da tabela `clubs`, já com um resumo dos campos.
 class Club {
   final String id;
@@ -56,6 +86,10 @@ class Club {
       sports: courts.map((c) => c['sport'] as String).toSet(),
     );
   }
+
+  /// Filtro por desporto (A4): true se o clube tem pelo menos um campo
+  /// desse desporto. [sport] null significa "todos os desportos".
+  bool hasSport(String? sport) => sport == null || sports.contains(sport);
 
   /// Pesquisa por texto no nome ou na cidade (A4).
   bool matches(String query) {

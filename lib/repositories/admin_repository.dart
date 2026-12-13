@@ -21,6 +21,31 @@ class AdminRepository {
 
   /// Bloqueia ou desbloqueia um utilizador
   Future<void> toggleUserBlock(String userId, bool isBlocked) async {
-    await _client.from('profiles').update({'is_blocked': isBlocked}).eq('id', userId);
+    await _updateProfile(userId, {'is_blocked': isBlocked});
+  }
+
+  /// Muda o perfil de um utilizador (ex.: de Jogador para Gestor).
+  /// role.name dá o texto do enum ('player' ou 'manager'), igual ao da BD.
+  Future<void> changeUserRole(String userId, UserRole role) async {
+    await _updateProfile(userId, {'role': role.name});
+  }
+
+  /// Faz o update na tabela profiles e confirma que alguma linha mudou.
+  /// Segurança no servidor (RC3):
+  /// - a política RLS `profiles_update` só deixa o admin alterar outros perfis;
+  /// - o trigger `protect_profile_columns` impede quem não é admin de mudar
+  ///   role, is_blocked ou email (mesmo no próprio perfil).
+  /// Se o RLS bloquear, o Supabase não dá erro, apenas não altera nada.
+  /// Por isso pedimos as linhas alteradas com .select('id') e verificamos.
+  Future<void> _updateProfile(String userId, Map<String, dynamic> values) async {
+    final rows = await _client
+        .from('profiles')
+        .update(values)
+        .eq('id', userId)
+        .select('id');
+
+    if (rows.isEmpty) {
+      throw Exception('Sem permissão para alterar este utilizador.');
+    }
   }
 }

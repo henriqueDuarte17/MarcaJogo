@@ -36,6 +36,19 @@ class AppUser {  //classe que guarda os dados do utilizador
     );
   }
 
+  /// Cria uma cópia deste utilizador mudando só os campos indicados.
+  /// Usado no painel de admin para atualizar a lista sem voltar à base de dados.
+  AppUser copyWith({UserRole? role, bool? isBlocked}) {
+    return AppUser(
+      id: id,
+      name: name,
+      email: email,
+      role: role ?? this.role, // se não vier valor novo, mantém o atual
+      isBlocked: isBlocked ?? this.isBlocked,
+      avatarUrl: avatarUrl,
+    );
+  }
+
   static UserRole _parseRole(String? roleStr) {
     if (roleStr == null) return UserRole.player;
     try {

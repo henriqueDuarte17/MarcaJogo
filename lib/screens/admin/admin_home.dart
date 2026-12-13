@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
+import 'admin_clubs_tab.dart';
 import 'admin_dashboard_tab.dart';
 import 'admin_users_tab.dart';
 
@@ -23,6 +24,12 @@ class AdminHome extends StatelessWidget {
           icon: Icons.people_outline,
           selectedIcon: Icons.people,
           page: AdminUsersTab(),
+        ),
+        NavTab(
+          label: 'Clubes',
+          icon: Icons.store_outlined,
+          selectedIcon: Icons.store,
+          page: AdminClubsTab(), // aprovar / suspender clubes
         ),
         NavTab(
           label: 'Perfil',

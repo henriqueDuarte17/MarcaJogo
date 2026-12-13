@@ -56,8 +56,52 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
         SnackBar(content: Text('Utilizador ${block ? 'bloqueado' : 'desbloqueado'} com sucesso.')),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Erro ao alterar estado do utilizador.')),
+      );
+    }
+  }
+
+  /// Alterar o perfil de um utilizador (RC4).
+  /// Só há dois perfis não administrativos, por isso troca um pelo outro.
+  /// O perfil Administrador não se atribui pela app (é criado no backend).
+  Future<void> _changeRole(AppUser user) async {
+    final newRole = user.role == UserRole.player ? UserRole.manager : UserRole.player;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Alterar Perfil'),
+        content: Text(
+          'Mudar "${user.name}" de ${user.role.label} para ${newRole.label}?\n\n'
+          'O utilizador passa a ver os ecrãs do novo perfil na próxima vez que entrar na app.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Alterar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await context.read<AdminProvider>().changeRole(user.id, newRole);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${user.name} é agora ${newRole.label}.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Erro ao alterar o perfil do utilizador.')),
       );
     }
   }
@@ -92,16 +136,44 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                               child: user.avatarUrl == null ? const Icon(Icons.person) : null,
                             ),
                             title: Text(user.name),
-                            subtitle: Text('${user.email} • ${user.role.label}'),
+                            subtitle: Text(
+                              '${user.email} • ${user.role.label}${isBlocked ? ' • BLOQUEADO' : ''}',
+                              style: isBlocked ? const TextStyle(color: Colors.red) : null,
+                            ),
+                            // Os admins não têm ações (não se bloqueiam nem mudam de perfil).
+                            // Para os outros, um menu "⋮" com as duas ações do RC4.
                             trailing: user.role == UserRole.admin
                                 ? const Chip(label: Text('Admin'))
-                                : IconButton(
-                                    icon: Icon(
-                                      isBlocked ? Icons.lock : Icons.lock_open,
-                                      color: isBlocked ? Colors.red : Colors.green,
-                                    ),
-                                    onPressed: () => _toggleBlock(user),
-                                    tooltip: isBlocked ? 'Desbloquear utilizador' : 'Bloquear utilizador',
+                                : PopupMenuButton<String>(
+                                    tooltip: 'Ações',
+                                    onSelected: (action) {
+                                      if (action == 'role') {
+                                        _changeRole(user);
+                                      } else {
+                                        _toggleBlock(user);
+                                      }
+                                    },
+                                    itemBuilder: (_) => [
+                                      PopupMenuItem(
+                                        value: 'role',
+                                        child: ListTile(
+                                          leading: const Icon(Icons.swap_horiz),
+                                          title: Text(user.role == UserRole.player
+                                              ? 'Mudar para Gestor'
+                                              : 'Mudar para Jogador'),
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'block',
+                                        child: ListTile(
+                                          leading: Icon(
+                                            isBlocked ? Icons.lock_open : Icons.lock,
+                                            color: isBlocked ? Colors.green : Colors.red,
+                                          ),
+                                          title: Text(isBlocked ? 'Desbloquear' : 'Bloquear'),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                           );
                         },

@@ -28,6 +28,33 @@ class ClubRepository {
     return data.map((json) => Club.fromJson(json)).toList();
   }
 
+  /// Todos os clubes, aprovados e pendentes (painel de admin).
+  /// Só o admin recebe tudo: a política `clubs_select` deixa ver um clube se
+  /// estiver aprovado, se for do próprio gestor, ou se quem pede for admin.
+  Future<List<Club>> fetchAllClubs() async {
+    final data = await _client
+        .from('clubs')
+        .select(_select)
+        .order('is_approved') // false vem primeiro: os pendentes ficam no topo
+        .order('name');
+    return data.map((json) => Club.fromJson(json)).toList();
+  }
+
+  /// Aprovar (true) ou suspender (false) um clube. Só o admin consegue:
+  /// a política `clubs_update_admin` e o trigger `protect_club_columns`
+  /// impedem um gestor de mudar o is_approved.
+  Future<void> setApproved(String clubId, bool approved) async {
+    final rows = await _client
+        .from('clubs')
+        .update({'is_approved': approved})
+        .eq('id', clubId)
+        .select('id'); // para sabermos se alguma linha foi mesmo alterada
+
+    if (rows.isEmpty) {
+      throw Exception('Sem permissão para alterar este clube.');
+    }
+  }
+
   /// Um clube pelo id. Se o RLS não deixar ver, devolve erro.
   Future<Club> fetchClub(String id) async {
     final data = await _client.from('clubs').select(_select).eq('id', id).single();
@@ -54,7 +81,9 @@ class ClubRepository {
       'phone': phone,
       'lat': lat,
       'lng': lng,
-      'is_approved': true, //  CLUBES SÃO APROVADOS POR DEFEITO
+      // Não enviamos is_approved: na BD o valor por defeito é false, por isso
+      // o clube fica pendente até o admin o aprovar. A política de INSERT
+      // também recusa um clube criado já como aprovado.
     });
   }
 

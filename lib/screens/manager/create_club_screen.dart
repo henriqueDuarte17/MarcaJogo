@@ -119,7 +119,10 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEditing ? 'Clube atualizado!' : 'Clube criado com sucesso!'),
+          // Um clube novo fica pendente até o admin o aprovar, por isso avisamos o gestor.
+          content: Text(_isEditing
+              ? 'Clube atualizado!'
+              : 'Clube criado! Fica visível aos jogadores depois de aprovado pelo administrador.'),
         ),
       );
       context.pop(true); // Voltar ao ecrã anterior

@@ -31,7 +31,9 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthRepository())),
         ChangeNotifierProvider(create: (_) => ClubsProvider(ClubRepository())),
-        ChangeNotifierProvider(create: (_) => AdminProvider(AdminRepository())),
+        ChangeNotifierProvider(
+          create: (_) => AdminProvider(AdminRepository(), ClubRepository()),
+        ),
         ChangeNotifierProvider(create: (_) => PlayerBookingsProvider(BookingRepository())),
         ChangeNotifierProvider(create: (_) => ManagerBookingsProvider(BookingRepository())),
       ],

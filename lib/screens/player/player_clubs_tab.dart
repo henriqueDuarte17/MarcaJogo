@@ -8,7 +8,8 @@ import '../../providers/clubs_provider.dart';
 import '../../widgets/club_card.dart';
 import '../../widgets/state_views.dart';
 
-/// Home do jogador: lista de clubes com pesquisa e pull-to-refresh.
+/// Home do jogador: lista de clubes com pesquisa, filtro por desporto,
+/// ordenação (A4) e pull-to-refresh (RC5).
 class PlayerClubsTab extends StatefulWidget {
   const PlayerClubsTab({super.key});
 
@@ -18,6 +19,16 @@ class PlayerClubsTab extends StatefulWidget {
 
 class _PlayerClubsTabState extends State<PlayerClubsTab> {
   String _query = '';
+
+  /// Desporto escolhido nos chips: null = todos, 'padel' ou 'tenis'
+  /// (os mesmos valores do enum sport_type da base de dados).
+  String? _sport;
+
+  /// Ordenação escolhida no menu.
+  ClubSort _sort = ClubSort.name;
+
+  /// Há algum filtro ativo? Serve para escolher a mensagem do estado vazio.
+  bool get _hasFilters => _query.trim().isNotEmpty || _sport != null;
 
   @override
   void initState() {
@@ -35,7 +46,12 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
     final provider = context.watch<ClubsProvider>();
     final fullName = context.watch<AuthProvider>().user?.name ?? '';
     final firstName = fullName.split(' ').first;
-    final filtered = provider.clubs.where((c) => c.matches(_query)).toList();
+    // 1) filtra por texto e por desporto, 2) ordena o resultado.
+    // Tudo feito na app com os clubes já carregados (sem novo pedido ao servidor).
+    final filtered = sortClubs(
+      provider.clubs.where((c) => c.matches(_query) && c.hasSport(_sport)).toList(),
+      _sort,
+    );
 
     return SafeArea(
       child: Column(
@@ -65,10 +81,69 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
               onChanged: (value) => setState(() => _query = value),
             ),
           ),
+          _buildFilters(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: provider.loadApproved,
               child: _buildList(provider, filtered),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Linha com os chips de desporto (à esquerda) e o menu de ordenação (à direita).
+  Widget _buildFilters() {
+    // Opções dos chips: valor guardado em _sport -> texto mostrado.
+    const sportOptions = <String?, String>{
+      null: 'Todos',
+      'padel': 'Padel',
+      'tenis': 'Ténis',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+      child: Row(
+        children: [
+          // Os chips fazem scroll na horizontal se não couberem no ecrã.
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final option in sportOptions.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(option.value),
+                        selected: _sport == option.key,
+                        onSelected: (_) => setState(() => _sport = option.key),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // Menu de ordenação: mostra a opção atual e abre a lista ao tocar.
+          PopupMenuButton<ClubSort>(
+            tooltip: 'Ordenar',
+            initialValue: _sort,
+            onSelected: (sort) => setState(() => _sort = sort),
+            itemBuilder: (_) => [
+              for (final sort in ClubSort.values)
+                PopupMenuItem(value: sort, child: Text(sort.label)),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.sort, size: 20),
+                  const SizedBox(width: 4),
+                  Text(_sort == ClubSort.name ? 'Nome' : 'Preço'),
+                ],
+              ),
             ),
           ),
         ],
@@ -107,9 +182,9 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
             height: 320,
             child: EmptyView(
               icon: Icons.search_off,
-              message: _query.isEmpty
-                  ? 'Ainda não há clubes disponíveis.'
-                  : 'Sem resultados para “$_query”.',
+              message: _hasFilters
+                  ? 'Nenhum clube corresponde à pesquisa ou aos filtros.'
+                  : 'Ainda não há clubes disponíveis.',
             ),
           ),
         ],

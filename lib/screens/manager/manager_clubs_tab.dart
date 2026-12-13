@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/clubs_provider.dart';
 import '../../widgets/club_card.dart';
+import '../../widgets/status_chip.dart';
 
 class ManagerClubsTab extends StatefulWidget {
   const ManagerClubsTab({super.key});
@@ -47,6 +48,8 @@ class _ManagerClubsTabState extends State<ManagerClubsTab> {
                         final club = myClubs[index];
                         return ClubCard(
                           club: club,
+                          // Mostra ao gestor se o clube já foi aprovado pelo admin
+                          badge: StatusChip(approved: club.isApproved),
                           onTap: () => context.push('/manager/club/${club.id}'),
                         );
                       },
