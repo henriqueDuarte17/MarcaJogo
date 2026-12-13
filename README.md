@@ -72,7 +72,7 @@ flutter run \
   --dart-define=SUPABASE_URL=https://<projeto>.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=<chave-publica-anon>
 ```
-Os valores de `SUPABASE_URL` e `SUPABASE_ANON_KEY` são entregues no Moodle juntamente com o APK.
+Os valores de `SUPABASE_URL` e `SUPABASE_ANON_KEY` são indicados no texto da entrega no Moodle.
 No Android Studio: *Run → Edit Configurations → Additional run args* com os dois `--dart-define`.
 
 APK de release:
