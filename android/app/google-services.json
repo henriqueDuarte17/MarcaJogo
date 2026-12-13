@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "851531494121",
+    "project_id": "marcajogo-b1db4",
+    "storage_bucket": "marcajogo-b1db4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851531494121:android:818c5253b22a66629a7678",
+        "android_client_info": {
+          "package_name": "com.example.my_flutter_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRVICur5H8VjWrg_3vDPn-_1_Al-Bj21o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

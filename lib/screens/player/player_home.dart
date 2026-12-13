@@ -7,12 +7,15 @@ import 'player_clubs_tab.dart';
 import 'player_map_tab.dart';
 
 class PlayerHome extends StatelessWidget {
-  const PlayerHome({super.key});
+  const PlayerHome({super.key, this.initialTab = 0});
+
+  final int initialTab; // 0 Clubes, 1 Mapa, 2 Reservas, 3 Perfil
 
   @override
   Widget build(BuildContext context) {
-    return const RoleShell(
-      tabs: [
+    return RoleShell(
+      initialIndex: initialTab,
+      tabs: const [
         NavTab(
           label: 'Clubes',
           icon: Icons.sports_tennis_outlined,

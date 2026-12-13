@@ -8,7 +8,10 @@ import '../manager/manager_home.dart';
 import '../player/player_home.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.initialTab = 0});
+
+  /// Separador a abrir (vem do endereço /home?tab=N).
+  final int initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +28,11 @@ class HomeScreen extends StatelessWidget {
     // Encaminhar para o ecrã correto de acordo com a role
     switch (user.role) {
       case UserRole.player:
-        return const PlayerHome();
+        return PlayerHome(initialTab: initialTab);
       case UserRole.manager:
-        return const ManagerHome();
+        return ManagerHome(initialTab: initialTab);
       case UserRole.admin:
-        return const AdminHome();
+        return AdminHome(initialTab: initialTab);
     }
   }
 }

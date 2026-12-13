@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import '../repositories/club_repository.dart';
 import '../repositories/court_repository.dart';
 import '../screens/auth/forgot_password_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/admin/send_notification_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/manager/create_club_screen.dart';
 import '../screens/manager/create_court_screen.dart';
@@ -19,6 +21,7 @@ import '../screens/manager/manager_club_detail_screen.dart';
 import '../screens/player/club_detail_screen.dart';
 import '../screens/player/court_booking_screen.dart';
 import '../screens/shared/home_screen.dart';
+import '../screens/shared/notifications_screen.dart';
 import '../screens/shared/profile_tab.dart'; // O PlaceholderScreen foi movido para dentro do profile_tab.dart
 import '../screens/shared/splash_screen.dart';
 
@@ -65,7 +68,26 @@ GoRouter createRouter(AuthProvider auth) {
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) {
+          // ?tab=N escolhe o separador inicial (ex.: uma notificação de reserva
+          // abre /home?tab=2, que é o separador "Reservas").
+          final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0;
+          // A key muda quando o endereço muda, para o ecrã abrir no separador pedido.
+          return HomeScreen(key: ValueKey(state.uri.query), initialTab: tab);
+        },
+      ),
+      // Lista de notificações recebidas (qualquer perfil com sessão).
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      // Enviar notificação: começa por /admin, por isso só o admin lá chega (RC7).
+      GoRoute(
+        path: '/admin/send-notification',
+        builder: (context, state) => const SendNotificationScreen(),
+      ),
       GoRoute(
         path: '/club/:id',
         // O provider é criado aqui, só para este ecrã, já com o id do clube

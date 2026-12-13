@@ -7,12 +7,15 @@ import 'manager_clubs_tab.dart';
 import 'manager_dashboard_tab.dart';
 
 class ManagerHome extends StatelessWidget {
-  const ManagerHome({super.key});
+  const ManagerHome({super.key, this.initialTab = 0});
+
+  final int initialTab; // 0 Painel, 1 Campos, 2 Reservas, 3 Perfil
 
   @override
   Widget build(BuildContext context) {
-    return const RoleShell(
-      tabs: [
+    return RoleShell(
+      initialIndex: initialTab,
+      tabs: const [
         NavTab(
           label: 'Painel',
           icon: Icons.dashboard_outlined,

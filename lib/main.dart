@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,11 +8,13 @@ import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/clubs_provider.dart';
 import 'providers/manager_bookings_provider.dart';
+import 'providers/notifications_provider.dart';
 import 'providers/player_bookings_provider.dart';
 import 'repositories/admin_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/booking_repository.dart';
 import 'repositories/club_repository.dart';
+import 'repositories/notification_repository.dart';
 
 import 'package:intl/date_symbol_data_local.dart'; // importação do intl
 
@@ -26,6 +29,10 @@ Future<void> main() async {
   
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
+  // Firebase: usado SÓ para as notificações push (RC6).
+  // Lê a configuração do android/app/google-services.json.
+  await Firebase.initializeApp();
+
   runApp(
     MultiProvider(
       providers: [
@@ -36,6 +43,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => PlayerBookingsProvider(BookingRepository())),
         ChangeNotifierProvider(create: (_) => ManagerBookingsProvider(BookingRepository())),
+        ChangeNotifierProvider(create: (_) => NotificationsProvider(NotificationRepository())),
       ],
       child: const MarcaJogoApp(),
     ),

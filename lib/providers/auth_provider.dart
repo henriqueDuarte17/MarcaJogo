@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_user.dart';
 import '../repositories/auth_repository.dart';
+import '../services/notification_service.dart';
 
 //changeNotifier serve para que sempre que algo mude a aplicação seja avisada
 class AuthProvider extends ChangeNotifier {
@@ -47,6 +48,9 @@ class AuthProvider extends ChangeNotifier {
       error = 'Esta conta está bloqueada. Contacta o administrador.';
     } else {
       user = profile;
+      // Regista este telemóvel para receber notificações (RC6).
+      // Sem await: o login não fica à espera do Firebase.
+      unawaited(NotificationService.instance.registerUser(profile));
     }
     } catch (_) {
       user = null;
@@ -86,6 +90,8 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async { //desloga o utilizador e avisa a aplicação
+    // Deixa de receber notificações neste telemóvel (tem de ser antes do signOut)
+    if (user != null) await NotificationService.instance.unregisterUser(user!.id);
     await _repo.signOut();
     user = null;
     notifyListeners();

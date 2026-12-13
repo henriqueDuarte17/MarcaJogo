@@ -7,12 +7,15 @@ import 'admin_dashboard_tab.dart';
 import 'admin_users_tab.dart';
 
 class AdminHome extends StatelessWidget {
-  const AdminHome({super.key});
+  const AdminHome({super.key, this.initialTab = 0});
+
+  final int initialTab; // 0 Painel, 1 Utilizadores, 2 Clubes, 3 Perfil
 
   @override
   Widget build(BuildContext context) {
-    return const RoleShell(
-      tabs: [
+    return RoleShell(
+      initialIndex: initialTab,
+      tabs: const [
         NavTab(
           label: 'Painel',
           icon: Icons.analytics_outlined,

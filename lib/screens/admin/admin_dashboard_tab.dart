@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/admin_provider.dart';
@@ -31,6 +32,12 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
       appBar: AppBar(
         title: const Text('Painel de Administração'),
         centerTitle: false,
+      ),
+      // Enviar uma notificação push a todos ou a um grupo (RC6 b)
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/admin/send-notification'),
+        icon: const Icon(Icons.campaign_outlined),
+        label: const Text('Enviar notificação'),
       ),
       body: provider.isLoading && stats == null
           ? const Center(child: CircularProgressIndicator())

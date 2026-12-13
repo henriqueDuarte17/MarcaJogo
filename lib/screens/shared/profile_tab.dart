@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/validators.dart';
@@ -74,6 +75,12 @@ class _ProfileTabState extends State<ProfileTab> {
       appBar: AppBar(
         title: const Text('O Meu Perfil'),
         actions: [
+          // Abre a lista de notificações recebidas (RC6)
+          IconButton(
+            tooltip: 'Notificações',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.push('/notifications'),
+          ),
           IconButton(
             tooltip: 'Terminar Sessão',
             icon: const Icon(Icons.logout, color: Colors.redAccent),
