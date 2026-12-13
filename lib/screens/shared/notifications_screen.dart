@@ -6,9 +6,7 @@ import '../../models/app_notification.dart';
 import '../../providers/notifications_provider.dart';
 import '../../widgets/state_views.dart';
 
-/// Ecrã "Notificações": lista as mensagens enviadas pelo admin.
-/// É para aqui que a app vem quando se toca numa notificação do admin (RC6).
-/// Cada utilizador só vê as dirigidas a ele (filtro feito pelo RLS no servidor).
+// ecrã com a lista das notificações enviadas pelo admin
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -20,7 +18,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    // Carrega sempre ao abrir, para mostrar a notificação que acabou de chegar.
+    // carrega as notificações sempre que abre
     Future.microtask(() {
       if (mounted) context.read<NotificationsProvider>().load();
     });
@@ -39,13 +37,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  /// Estados: a carregar, erro, vazio ou lista (RC9).
+  // mostra a carregar, erro, vazio ou a lista
   Widget _buildBody(NotificationsProvider provider) {
     if (provider.isLoading && provider.items.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Erro e vazio ficam dentro de uma ListView para o pull-to-refresh funcionar.
+    // erro dentro de uma listview para dar para puxar e atualizar
     if (provider.error != null && provider.items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),

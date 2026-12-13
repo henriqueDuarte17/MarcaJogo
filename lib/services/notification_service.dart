@@ -7,8 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_notification.dart';
 import '../models/app_user.dart';
 
-/// Tudo o que a app faz com as notificações push (RC6), num só sítio.
-
+// tudo o que tem a ver com as notificações push
 class NotificationService {
   NotificationService._(); // só existe um objeto desta classe
   static final NotificationService instance = NotificationService._();
@@ -16,25 +15,24 @@ class NotificationService {
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
   SupabaseClient get _client => Supabase.instance.client;
 
-  /// Chamado quando o utilizador toca numa notificação. Recebe a rota a abrir.
+  // é chamado quando se toca numa notificação (recebe a rota para abrir)
   void Function(String route)? onOpenRoute;
 
-  /// Chamado quando chega uma notificação com a app aberta no ecrã
-  /// (nesse caso o Android não a mostra sozinho, por isso mostramos nós).
+  // é chamado quando chega uma notificação com a app aberta
   void Function(String title, String body, String? route)? onForegroundMessage;
 
   StreamSubscription<String>? _tokenRefreshSub;
   bool _listening = false;
 
-  /// Liga os "ouvintes" das notificações. Chamar uma vez, ao arrancar a app.
+  // começa a ouvir as notificações (só uma vez quando a app arranca)
   Future<void> listen() async {
     if (_listening) return;
     _listening = true;
 
-    // App em segundo plano + utilizador toca na notificação
+    // app em segundo plano e tocou na notificação
     FirebaseMessaging.onMessageOpenedApp.listen(_handleOpened);
 
-    // App aberta no ecrã + chega uma notificação
+    // app aberta e chegou uma notificação
     FirebaseMessaging.onMessage.listen((message) {
       onForegroundMessage?.call(
         message.notification?.title ?? '',
@@ -43,7 +41,7 @@ class NotificationService {
       );
     });
 
-    // App estava FECHADA e foi aberta ao tocar na notificação
+    // app estava fechada e abriu ao tocar na notificação
     final initial = await _messaging.getInitialMessage();
     if (initial != null) _handleOpened(initial);
   }
@@ -53,26 +51,24 @@ class NotificationService {
     if (route != null) onOpenRoute?.call(route);
   }
 
-  /// Regista este telemóvel para o utilizador que acabou de entrar.
+  // regista o telemóvel para o utilizador que fez login
   Future<void> registerUser(AppUser user) async {
     try {
-      // Android 13+ mostra a janela "Permitir notificações?"
+      // pede permissão para mostrar notificações
       final settings = await _messaging.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-      // 1) Guardar o token no perfil (política RLS: cada um altera o seu perfil)
-      // getToken está marcado como "deprecated" no firebase_messaging 17, mas é o
-      // token clássico que a API de envio do FCM (HTTP v1) aceita com certeza.
+      // guarda o token do telemóvel no perfil
       // ignore: deprecated_member_use
       final token = await _messaging.getToken();
       if (token != null) await _saveToken(user.id, token);
 
-      // O Firebase pode trocar o token; quando isso acontece guardamos o novo.
+      // se o firebase trocar o token guarda o novo
       await _tokenRefreshSub?.cancel();
       // ignore: deprecated_member_use
       _tokenRefreshSub = _messaging.onTokenRefresh.listen((t) => _saveToken(user.id, t));
 
-      // 2) Tópicos: todos recebem "todos"; depois só o grupo do seu perfil.
+      // subscreve o tópico todos e o do seu perfil
       await _messaging.subscribeToTopic(NotifTarget.todos.name);
       if (user.role == UserRole.player) {
         await _messaging.subscribeToTopic(NotifTarget.jogadores.name);
@@ -82,14 +78,12 @@ class NotificationService {
         await _messaging.unsubscribeFromTopic(NotifTarget.jogadores.name);
       }
     } catch (e) {
-      // As notificações nunca devem impedir o login (ex.: emulador sem Google Play)
+      // se falhar não impede o login
       debugPrint('NotificationService.registerUser falhou: $e');
     }
   }
 
-  /// Desliga este telemóvel do utilizador que vai sair (logout).
-  /// Tem de correr ANTES do signOut, porque ainda precisa da sessão para
-  /// apagar o token na base de dados.
+  // apaga o token e sai dos tópicos (tem de ser antes do signOut)
   Future<void> unregisterUser(String userId) async {
     try {
       await _tokenRefreshSub?.cancel();

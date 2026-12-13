@@ -1,8 +1,8 @@
-/// Formata um preço: 24 -> '24 €', 18.5 -> '18.50 €'.
+// formata o preço (24 -> '24 €', 18.5 -> '18.50 €')
 String formatPrice(double price) =>
     '${price.toStringAsFixed(price % 1 == 0 ? 0 : 2)} €';
 
-/// Uma linha da tabela `courts`.
+// campo da tabela courts
 class Court {
   final String id;
   final String clubId;

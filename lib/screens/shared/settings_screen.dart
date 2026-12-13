@@ -4,15 +4,11 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 
-/// Ecrã "Definições" (A1), igual para todos os perfis:
-/// - Conta: pedir email para alterar a password e terminar sessão;
-/// - Notificações: abrir a lista de notificações recebidas;
-/// - Sobre: informação da app.
+// ecrã das definições (igual para todos os perfis)
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  /// Envia o email de recuperação para o próprio utilizador
-  /// (o mesmo mecanismo do "Esqueci-me da password", RC1).
+  // envia um email para o utilizador mudar a password
   Future<void> _changePassword(BuildContext context) async {
     final auth = context.read<AuthProvider>();
     final email = auth.user!.email;
@@ -45,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Título de cada secção
+    // título de cada secção
     Widget section(String title) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
           child: Text(
@@ -76,7 +72,7 @@ class SettingsScreen extends StatelessWidget {
             leading: const Icon(Icons.logout, color: Colors.redAccent),
             title: const Text('Terminar sessão'),
             onTap: () async {
-              // Fecha este ecrã primeiro; depois o router leva para o login.
+              // fecha o ecrã e depois faz logout
               context.pop();
               await context.read<AuthProvider>().signOut();
             },

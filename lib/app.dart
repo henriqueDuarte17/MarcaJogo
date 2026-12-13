@@ -18,11 +18,10 @@ class _MarcaJogoAppState extends State<MarcaJogoApp> {
   late final GoRouter _router;
   late final AuthProvider _auth;
 
-  /// Permite mostrar SnackBars sem ter um BuildContext de um ecrã
-  /// (usado quando chega uma notificação com a app aberta).
+  // serve para mostrar snackbars sem ter o context de um ecrã
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
-  /// Rota de uma notificação tocada, à espera de haver sessão para a abrir.
+  // rota da notificação que fica à espera do login
   String? _pendingRoute;
 
   @override
@@ -31,15 +30,14 @@ class _MarcaJogoAppState extends State<MarcaJogoApp> {
     _auth = context.read<AuthProvider>();
     _router = createRouter(_auth);
 
-    // Notificações push (RC6)
+    // notificações push
     final notifications = NotificationService.instance;
     notifications.onOpenRoute = (route) {
       _pendingRoute = route;
       _openPendingRoute();
     };
     notifications.onForegroundMessage = _showForegroundMessage;
-    // Se a app abriu ao tocar numa notificação, o login ainda está a carregar:
-    // quando o AuthProvider avisar que há sessão, abrimos a rota guardada.
+    // quando o login acabar de carregar abre a rota que ficou guardada
     _auth.addListener(_openPendingRoute);
     notifications.listen();
   }
@@ -50,8 +48,7 @@ class _MarcaJogoAppState extends State<MarcaJogoApp> {
     super.dispose();
   }
 
-  /// Abre a rota da notificação, mas só quando o utilizador tem sessão
-  /// (sem sessão o router mandava-o para o login e a rota perdia-se).
+  // abre a rota da notificação só se já tiver sessão
   void _openPendingRoute() {
     final route = _pendingRoute;
     if (route == null || !_auth.isLoggedIn) return;
@@ -61,20 +58,17 @@ class _MarcaJogoAppState extends State<MarcaJogoApp> {
 
   void _navigateTo(String route) {
     if (route.startsWith('/home')) {
-      // Ex.: '/home?tab=2' abre o separador Reservas.
-      // O "t" (hora atual) torna o endereço sempre diferente, para o separador
-      // ser aberto mesmo que já estejamos no /home.
+      // o t= faz o endereço ser sempre diferente para abrir a tab mesmo já estando na home
       final separator = route.contains('?') ? '&' : '?';
       _router.go('$route${separator}t=${DateTime.now().millisecondsSinceEpoch}');
     } else {
-      // Outros ecrãs (ex.: '/notifications') abrem por cima da home,
-      // para o botão "voltar" funcionar.
+      // os outros ecrãs abrem por cima da home para dar para voltar
       _router.go('/home');
       _router.push(route);
     }
   }
 
-  /// Notificação recebida com a app aberta: mostra uma SnackBar com "Ver".
+  // mostra uma snackbar quando chega notificação com a app aberta
   void _showForegroundMessage(String title, String body, String? route) {
     _messengerKey.currentState?.showSnackBar(
       SnackBar(

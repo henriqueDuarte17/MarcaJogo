@@ -10,7 +10,7 @@ import '../player/player_home.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.initialTab = 0});
 
-  /// Separador a abrir (vem do endereço /home?tab=N).
+  // tab que abre primeiro (vem do /home?tab=N)
   final int initialTab;
 
   @override

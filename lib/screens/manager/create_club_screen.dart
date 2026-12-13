@@ -9,14 +9,11 @@ import '../../providers/auth_provider.dart';
 import '../../providers/clubs_provider.dart';
 import '../../repositories/club_repository.dart';
 
-/// Formulário de clube, usado para CRIAR e para EDITAR.
-/// - Sem [club]: modo criação (faz insert na tabela clubs).
-/// - Com [club]: modo edição (os campos vêm preenchidos e faz update).
+// formulário para criar um clube novo ou editar um que já existe
 class CreateClubScreen extends StatefulWidget {
   const CreateClubScreen({super.key, this.club});
 
-  /// Clube a editar. Se for null, estamos a criar um clube novo.
-  final Club? club;
+  final Club? club; // clube a editar, se for null é para criar um novo
 
   @override
   State<CreateClubScreen> createState() => _CreateClubScreenState();
@@ -25,18 +22,15 @@ class CreateClubScreen extends StatefulWidget {
 class _CreateClubScreenState extends State<CreateClubScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // "late" porque usam o widget.club, que só existe depois de o State ser criado.
-  // Em modo edição começam com os valores atuais do clube.
+  // late porque usam o widget.club, na edição começam com os dados do clube
   late final _nameCtrl = TextEditingController(text: widget.club?.name);
   late final _cityCtrl = TextEditingController(text: widget.club?.city);
   late final _addressCtrl = TextEditingController(text: widget.club?.address);
   late final _phoneCtrl = TextEditingController(text: widget.club?.phone);
 
-  /// Posição do clube escolhida no mapa (null = ainda não escolhida).
-  LatLng? _location;
+  LatLng? _location; // posição escolhida no mapa
 
-  /// Fica true se o gestor tentar gravar sem escolher a localização.
-  bool _showLocationError = false;
+  bool _showLocationError = false; // fica true se tentar gravar sem localização
 
   bool _isLoading = false;
 
@@ -45,7 +39,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
   @override
   void initState() {
     super.initState();
-    // Em modo edição, se o clube já tinha coordenadas, começamos com elas.
+    // se o clube já tinha coordenadas começa com elas
     final club = widget.club;
     if (club != null && club.lat != null && club.lng != null) {
       _location = LatLng(club.lat!, club.lng!);
@@ -61,13 +55,13 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
     super.dispose();
   }
 
-  /// Abre o ecrã do mapa e espera pela posição que o gestor escolher.
+  // abre o mapa e espera pela posição que o gestor escolher
   Future<void> _pickLocation() async {
     final picked = await context.push<LatLng>(
       '/manager/pick-location',
       extra: _location, // envia a posição atual para o mapa abrir lá
     );
-    // Se o gestor voltou para trás sem confirmar, picked vem null.
+    // se voltou para trás sem confirmar o picked vem null
     if (picked != null) {
       setState(() {
         _location = picked;
@@ -77,7 +71,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
   }
 
   Future<void> _submit() async {
-    // Valida os campos de texto e, à parte, a localização.
+    // valida os campos de texto e a localização
     final formOk = _formKey.currentState!.validate();
     if (_location == null) setState(() => _showLocationError = true);
     if (!formOk || _location == null) return;
@@ -119,7 +113,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          // Um clube novo fica pendente até o admin o aprovar, por isso avisamos o gestor.
+          // o clube novo fica pendente até o admin aprovar
           content: Text(_isEditing
               ? 'Clube atualizado!'
               : 'Clube criado! Fica visível aos jogadores depois de aprovado pelo administrador.'),
@@ -136,7 +130,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
     }
   }
 
-  /// Cartão que mostra se a localização já foi escolhida, com botão para o mapa.
+  // cartão que mostra se a localização já foi escolhida e o botão para abrir o mapa
   Widget _buildLocationField(ThemeData theme) {
     final hasLocation = _location != null;
     final color = _showLocationError ? theme.colorScheme.error : theme.colorScheme.primary;
@@ -147,7 +141,7 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
         title: Text(hasLocation ? 'Localização definida' : 'Localização no mapa'),
         subtitle: Text(
           hasLocation
-              // 5 casas decimais = precisão de cerca de 1 metro
+              // 5 casas decimais dá mais ou menos 1 metro de precisão
               ? '${_location!.latitude.toStringAsFixed(5)}, ${_location!.longitude.toStringAsFixed(5)}'
               : _showLocationError
                   ? 'Escolhe a localização do clube no mapa'

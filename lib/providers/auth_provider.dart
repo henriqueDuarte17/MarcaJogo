@@ -48,8 +48,7 @@ class AuthProvider extends ChangeNotifier {
       error = 'Esta conta está bloqueada. Contacta o administrador.';
     } else {
       user = profile;
-      // Regista este telemóvel para receber notificações (RC6).
-      // Sem await: o login não fica à espera do Firebase.
+      // regista o telemóvel para as notificações (sem await para não atrasar o login)
       unawaited(NotificationService.instance.registerUser(profile));
     }
     } catch (_) {
@@ -121,7 +120,7 @@ class AuthProvider extends ChangeNotifier {
     });
   }
 
-  /// Corre uma ação com estado "ocupado" e tratamento de erros
+  // corre uma ação com o estado ocupado e trata os erros
   Future<bool> _run(Future<void> Function() action) async {
     isBusy = true;
     error = null;

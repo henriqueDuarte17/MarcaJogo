@@ -17,7 +17,7 @@ class RoleShell extends StatefulWidget {
   const RoleShell({super.key, required this.tabs, this.initialIndex = 0});
   final List<NavTab> tabs;
 
-  /// Separador aberto ao entrar (ex.: 2 = Reservas, quando se toca numa notificação).
+  // tab que abre primeiro
   final int initialIndex;
 
   @override
@@ -25,7 +25,7 @@ class RoleShell extends StatefulWidget {
 }
 
 class _RoleShellState extends State<RoleShell> {
-  // clamp garante um índice válido, mesmo que venha um número errado no endereço.
+  // o clamp garante que o número da tab existe
   late int _currentIndex = widget.initialIndex.clamp(0, widget.tabs.length - 1);
 
   @override

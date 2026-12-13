@@ -33,7 +33,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
         title: const Text('Painel de Administração'),
         centerTitle: false,
       ),
-      // Enviar uma notificação push a todos ou a um grupo (RC6 b)
+      // botão para enviar uma notificação push
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/admin/send-notification'),
         icon: const Icon(Icons.campaign_outlined),

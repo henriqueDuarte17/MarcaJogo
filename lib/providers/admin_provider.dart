@@ -17,8 +17,7 @@ class AdminProvider extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
-  // Estado do separador "Clubes" do admin. Tem variáveis próprias para não
-  // misturar o carregamento/erro dos clubes com os dos utilizadores.
+  // estado da tab dos clubes (separado do dos utilizadores)
   List<Club> clubs = [];
   bool clubsLoading = false;
   String? clubsError;
@@ -55,7 +54,7 @@ class AdminProvider extends ChangeNotifier {
   Future<void> toggleBlock(String userId, bool block) async {
     try {
       await _repo.toggleUserBlock(userId, block);
-      // Atualiza a lista local em vez de fazer refetch
+      // atualiza a lista local sem ir outra vez à bd
       _replaceUser(userId, (u) => u.copyWith(isBlocked: block));
     } catch (e) {
       debugPrint('Erro ao bloquear utilizador: $e');
@@ -63,7 +62,7 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Muda o perfil (Jogador <-> Gestor) de um utilizador.
+  // muda o perfil do utilizador (jogador <-> gestor)
   Future<void> changeRole(String userId, UserRole role) async {
     try {
       await _repo.changeUserRole(userId, role);
@@ -74,7 +73,7 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Troca na lista local o utilizador [userId] pela versão alterada.
+  // troca o utilizador na lista pela versão alterada
   void _replaceUser(String userId, AppUser Function(AppUser) change) {
     final index = users.indexWhere((u) => u.id == userId);
     if (index != -1) {
@@ -83,7 +82,7 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Carrega todos os clubes (aprovados e pendentes).
+  // carrega todos os clubes (aprovados e pendentes)
   Future<void> loadClubs() async {
     clubsLoading = true;
     clubsError = null;
@@ -99,7 +98,7 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  /// Aprova (true) ou suspende (false) um clube e recarrega a lista.
+  // aprova ou suspende o clube e recarrega a lista
   Future<void> setClubApproved(String clubId, bool approved) async {
     await _clubRepo.setApproved(clubId, approved);
     await loadClubs();

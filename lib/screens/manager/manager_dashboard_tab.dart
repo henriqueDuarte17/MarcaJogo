@@ -9,7 +9,7 @@ import '../../widgets/stat_card.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
 
-/// ficheiro que mostra a Home do gestor: resumo e os seus clubes (lidos do Supabase).
+// home do gestor com o resumo e os seus clubes
 class ManagerDashboardTab extends StatefulWidget {
   const ManagerDashboardTab({super.key});
 

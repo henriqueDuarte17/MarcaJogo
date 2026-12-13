@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Etiqueta de estado de um clube: aprovado ou pendente.
+// etiqueta que mostra se o clube está aprovado ou pendente
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.approved});
 

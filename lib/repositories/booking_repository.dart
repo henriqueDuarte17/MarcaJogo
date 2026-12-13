@@ -5,8 +5,7 @@ import '../models/booking.dart';
 class BookingRepository {
   final SupabaseClient _client = Supabase.instance.client;
 
-  /// Retorna os horários já reservados num dado campo (visão pública de ocupação).
-  /// [date] para filtrar as reservas que ocorrem nesse dia.
+  // devolve os horários já reservados de um campo nesse dia
   Future<List<BookedSlot>> fetchBookedSlots(String courtId, DateTime date) async {
     // Definir início e fim do dia em formato ISO para o Supabase (UTC ou local dependendo da BD)
     final startOfDay = DateTime(date.year, date.month, date.day).toIso8601String();
@@ -22,7 +21,7 @@ class BookingRepository {
     return data.map((json) => BookedSlot.fromJson(json)).toList();
   }
 
-  /// Cria uma reserva na tabela `bookings`.
+  // cria uma reserva
   Future<void> createBooking({
     required String courtId,
     required String playerId,
@@ -40,7 +39,7 @@ class BookingRepository {
     });
   }
 
-  /// Histórico e próximas reservas do jogador.
+  // reservas do jogador (passadas e futuras)
   Future<List<Booking>> fetchMyBookings(String playerId) async {
     final data = await _client
         .from('bookings')
@@ -51,7 +50,7 @@ class BookingRepository {
     return data.map((json) => Booking.fromJson(json)).toList();
   }
 
-  /// Obter reservas dos clubes geridos pelo manager_id para um dia em específico.
+  // reservas dos clubes do gestor num dia
   Future<List<Booking>> fetchManagerBookingsByDate(String managerId, DateTime date) async {
     final startOfDay = DateTime(date.year, date.month, date.day).toIso8601String();
     final endOfDay = DateTime(date.year, date.month, date.day, 23, 59, 59).toIso8601String();
@@ -68,7 +67,7 @@ class BookingRepository {
     return data.map((json) => Booking.fromJson(json)).toList();
   }
 
-  /// Cancelar reserva
+  // cancelar reserva
   Future<void> cancelBooking(String bookingId) async {
     await _client
         .from('bookings')

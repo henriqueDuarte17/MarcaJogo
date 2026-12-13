@@ -6,7 +6,7 @@ import '../../providers/club_detail_provider.dart';
 import '../../widgets/court_card.dart';
 import '../../widgets/state_views.dart';
 
-/// Detalhe de um clube: informação e lista de campos (lidos do Supabase).
+// detalhe do clube com a informação e os campos
 class ClubDetailScreen extends StatelessWidget {
   const ClubDetailScreen({super.key});
 

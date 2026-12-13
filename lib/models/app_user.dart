@@ -36,8 +36,7 @@ class AppUser {  //classe que guarda os dados do utilizador
     );
   }
 
-  /// Cria uma cópia deste utilizador mudando só os campos indicados.
-  /// Usado no painel de admin para atualizar a lista sem voltar à base de dados.
+  // cria uma cópia do utilizador só com os campos que mudaram
   AppUser copyWith({UserRole? role, bool? isBlocked}) {
     return AppUser(
       id: id,

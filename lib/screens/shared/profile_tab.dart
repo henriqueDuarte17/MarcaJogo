@@ -75,13 +75,13 @@ class _ProfileTabState extends State<ProfileTab> {
       appBar: AppBar(
         title: const Text('O Meu Perfil'),
         actions: [
-          // Abre a lista de notificações recebidas (RC6)
+          // abre a lista das notificações
           IconButton(
             tooltip: 'Notificações',
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () => context.push('/notifications'),
           ),
-          // Abre o ecrã de Definições (tema, password, sobre)
+          // abre as definições
           IconButton(
             tooltip: 'Definições',
             icon: const Icon(Icons.settings_outlined),
@@ -182,7 +182,7 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 }
 
-/// Ecrã temporário para os ecrãs que ainda não estão feitos.
+// ecrã temporário para o que ainda não está feito
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({super.key, required this.title});
 

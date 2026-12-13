@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/club.dart';
 
-/// Cartão de um clube na lista.
+// cartão de um clube na lista
 class ClubCard extends StatelessWidget {
   const ClubCard({super.key, required this.club, this.onTap, this.badge});
 

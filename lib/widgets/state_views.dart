@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Estado de erro com botão para tentar de novo (RC9).
+// ecrã de erro com botão para tentar de novo
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, required this.onRetry});
 
@@ -31,7 +31,7 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Estado vazio: não há dados para mostrar (RC9).
+// ecrã quando não há dados para mostrar
 class EmptyView extends StatelessWidget {
   const EmptyView({super.key, required this.icon, required this.message});
 

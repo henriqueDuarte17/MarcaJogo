@@ -6,7 +6,7 @@ import '../../providers/admin_provider.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
 
-/// Filtro da lista de clubes do admin.
+// opções do filtro dos clubes
 enum _ClubFilter {
   all('Todos'),
   pending('Pendentes'),
@@ -16,8 +16,7 @@ enum _ClubFilter {
   final String label;
 }
 
-/// Separador "Clubes" do admin: aprovar ou suspender clubes (RC4: gerir conteúdo).
-/// Um clube só aparece aos jogadores depois de aprovado (is_approved = true).
+// tab onde o admin aprova ou suspende clubes
 class AdminClubsTab extends StatefulWidget {
   const AdminClubsTab({super.key});
 
@@ -31,13 +30,13 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
   @override
   void initState() {
     super.initState();
-    // Carrega os clubes depois do primeiro frame (como nos outros separadores).
+    // carrega os clubes quando abre a tab
     Future.microtask(() {
       if (mounted) context.read<AdminProvider>().loadClubs();
     });
   }
 
-  /// Aplica o filtro escolhido nos botões do topo.
+  // aplica o filtro escolhido
   List<Club> _filtered(List<Club> clubs) {
     switch (_filter) {
       case _ClubFilter.all:
@@ -49,7 +48,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
     }
   }
 
-  /// Pede confirmação e aprova ([approve] = true) ou suspende o clube.
+  // pede confirmação e aprova ou suspende o clube
   Future<void> _setApproved(Club club, bool approve) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -105,7 +104,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
       ),
       body: Column(
         children: [
-          // Botões de filtro. Nos "Pendentes" mostramos quantos há à espera.
+          // botões do filtro (nos pendentes mostra quantos há)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: SegmentedButton<_ClubFilter>(
@@ -133,15 +132,14 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
     );
   }
 
-  /// Escolhe o que mostrar: a carregar, erro, vazio ou a lista (RC9).
+  // mostra a carregar, erro, vazio ou a lista
   Widget _buildList(AdminProvider provider) {
-    // 1) A carregar pela primeira vez
+    // a carregar
     if (provider.clubsLoading && provider.clubs.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // 2) Erro sem dados (ex.: sem rede). Dentro de uma ListView para o
-    //    pull-to-refresh continuar a funcionar.
+    // erro (dentro de uma listview para dar para puxar e atualizar)
     if (provider.clubsError != null && provider.clubs.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -156,7 +154,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
 
     final clubs = _filtered(provider.clubs);
 
-    // 3) Vazio
+    // lista vazia
     if (clubs.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -174,7 +172,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
       );
     }
 
-    // 4) Lista de clubes, cada um com o botão de aprovar ou suspender
+    // lista dos clubes
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -201,8 +199,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
             Text('${club.city} • ${club.address}'),
             Text('${club.courtCount} campos ativos', style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
-            // Wrap em vez de Row: em ecrãs estreitos o botão passa para a linha
-            // de baixo em vez de dar erro de overflow.
+            // wrap para o botão passar para baixo se não couber
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -210,7 +207,7 @@ class _AdminClubsTabState extends State<AdminClubsTab> {
               runSpacing: 8,
               children: [
                 StatusChip(approved: club.isApproved),
-                // Aprovado -> pode ser suspenso; pendente -> pode ser aprovado.
+                // se está aprovado mostra suspender, senão mostra aprovar
                 club.isApproved
                     ? OutlinedButton.icon(
                         onPressed: () => _setApproved(club, false),

@@ -1,4 +1,4 @@
-// TESTES UNITÁRIOS (RC11) - modelo AppUser (perfis de utilizador, RC2)
+// testes do modelo appuser
 
 import 'package:flutter_test/flutter_test.dart';
 

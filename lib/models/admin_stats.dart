@@ -1,4 +1,4 @@
-/// Indicadores devolvidos pela função `admin_stats()` do Supabase.
+// indicadores que vêm da função admin_stats do supabase
 class AdminStats {
   final int users;
   final int newUsers7d;

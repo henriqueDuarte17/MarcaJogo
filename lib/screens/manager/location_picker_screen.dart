@@ -5,26 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/map_config.dart';
 
-/// Ecrã onde o gestor escolhe a localização do clube tocando no mapa.
-///
-/// Como funciona:
-/// 1. O formulário do clube abre este ecrã com `context.push<LatLng>(...)`.
-/// 2. O gestor toca no mapa e aparece um pin nesse sítio.
-/// 3. Ao carregar em "Confirmar", fazemos context.pop(posicao) e a posição
-///    é devolvida ao formulário (é o resultado do await do push).
+// ecrã onde o gestor toca no mapa para escolher a localização do clube e devolve-a ao formulário
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({super.key, this.initial});
 
-  /// Posição que o clube já tinha (quando se está a editar). Pode ser null.
-  final LatLng? initial;
+  final LatLng? initial; // posição que o clube já tinha (quando está a editar)
 
   @override
   State<LocationPickerScreen> createState() => _LocationPickerScreenState();
 }
 
 class _LocationPickerScreenState extends State<LocationPickerScreen> {
-  /// Ponto escolhido pelo gestor. Começa com a posição antiga (se existir).
-  LatLng? _picked;
+  LatLng? _picked; // ponto escolhido pelo gestor
 
   @override
   void initState() {
@@ -42,15 +34,15 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         children: [
           FlutterMap(
             options: MapOptions(
-              // Se o clube já tinha posição, abre perto dela; senão mostra Portugal.
+              // se já havia posição abre perto dela, senão mostra portugal
               initialCenter: widget.initial ?? MapConfig.portugalCenter,
               initialZoom: hasInitial ? 16 : MapConfig.portugalZoom,
-              // Cada toque no mapa dá-nos a latitude/longitude desse ponto.
+              // cada toque no mapa dá a latitude/longitude desse ponto
               onTap: (tapPosition, point) => setState(() => _picked = point),
             ),
             children: [
               MapConfig.tileLayer(),
-              // Só desenhamos o pin depois de haver um ponto escolhido.
+              // só mostra o pin depois de escolher um ponto
               if (_picked != null)
                 MarkerLayer(
                   markers: [
@@ -58,8 +50,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       point: _picked!,
                       width: 50,
                       height: 50,
-                      // topCenter: o bico do pin fica exatamente no ponto tocado.
-                      alignment: Alignment.topCenter,
+                      alignment: Alignment.topCenter, // o bico do pin fica no ponto tocado
                       child: const Icon(Icons.location_on, color: Colors.red, size: 45),
                     ),
                   ],
@@ -67,7 +58,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               MapConfig.attribution(),
             ],
           ),
-          // Pequena instrução por cima do mapa.
+          // instrução por cima do mapa
           Positioned(
             top: 12,
             left: 12,
@@ -90,7 +81,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
-            // Botão desativado (null) enquanto não houver ponto escolhido.
+            // botão desativado enquanto não houver ponto, o pop devolve a posição ao formulário
             onPressed: _picked == null ? null : () => context.pop(_picked),
             icon: const Icon(Icons.check),
             label: const Text('Confirmar localização'),

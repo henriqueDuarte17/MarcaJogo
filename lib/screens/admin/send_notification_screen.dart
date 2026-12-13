@@ -73,7 +73,7 @@ class _SendNotificationScreenState extends State<SendNotificationScreen> {
                   children: [
                     Text('Destinatários', style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    // Um botão por destino (Todos / Jogadores / Gestores)
+                    // um botão para cada destino
                     SegmentedButton<NotifTarget>(
                       segments: NotifTarget.values
                           .map((t) => ButtonSegment(value: t, label: Text(t.label)))

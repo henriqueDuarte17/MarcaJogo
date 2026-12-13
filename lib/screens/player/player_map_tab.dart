@@ -9,9 +9,7 @@ import '../../providers/clubs_provider.dart';
 import '../../models/club.dart';
 import '../../widgets/state_views.dart';
 
-/// Separador "Mapa" do jogador: mostra os clubes aprovados como pins num mapa.
-/// Usa os mesmos dados do separador "Clubes" (o ClubsProvider), por isso
-/// não faz um pedido extra ao Supabase se a lista já estiver carregada.
+// separador mapa do jogador, mostra os clubes aprovados como pins (usa os mesmos dados da lista de clubes)
 class PlayerMapTab extends StatefulWidget {
   const PlayerMapTab({super.key});
 
@@ -20,13 +18,12 @@ class PlayerMapTab extends StatefulWidget {
 }
 
 class _PlayerMapTabState extends State<PlayerMapTab> {
-  /// Permite mexer na câmara do mapa a partir do código (ex.: "ver todos").
-  final MapController _mapController = MapController();
+  final MapController _mapController = MapController(); // serve para mexer na câmara do mapa pelo código
 
   @override
   void initState() {
     super.initState();
-    // Carregar os clubes (caso ainda não tenham sido lidos ao abrir a app)
+    // carregar os clubes caso ainda não tenham sido carregados
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final provider = context.read<ClubsProvider>();
@@ -37,37 +34,33 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
     });
   }
 
-  /// Só os clubes que têm coordenadas (lat/lng) preenchidas na base de dados.
+  // devolve só os clubes que têm lat e lng preenchidos
   List<Club> _withLocation(List<Club> clubs) =>
       clubs.where((c) => c.lat != null && c.lng != null).toList();
 
-  /// Enquadramento da câmara para que todos os pontos fiquem visíveis.
-  /// O padding deixa margem à volta e o maxZoom evita um zoom exagerado
-  /// quando só existe um clube.
+  // enquadra a câmara para todos os pontos ficarem visíveis (maxZoom evita zoom exagerado com 1 clube)
   CameraFit _fitFor(List<LatLng> points) => CameraFit.coordinates(
         coordinates: points,
         padding: const EdgeInsets.all(64),
         maxZoom: 15,
       );
 
-  /// Move a câmara para mostrar todos os clubes (botão "Ver todos").
+  // move a câmara para mostrar todos os clubes
   void _showAll(List<Club> clubs) {
     final points = clubs.map((c) => LatLng(c.lat!, c.lng!)).toList();
     if (points.isNotEmpty) _mapController.fitCamera(_fitFor(points));
   }
 
-  /// Volta a pedir os clubes ao Supabase (botão de atualizar).
+  // volta a pedir os clubes à supabase
   Future<void> _refresh() async {
     final provider = context.read<ClubsProvider>();
-    // Se já havia clubes, o mapa continua no ecrã durante o pedido,
-    // por isso no fim podemos mover a câmara com segurança.
-    final mapStaysVisible = provider.hasClubs;
+    final mapStaysVisible = provider.hasClubs; // se já havia clubes o mapa continua no ecrã durante o pedido
 
     await provider.loadApproved();
     if (!mounted) return;
 
     if (provider.error != null) {
-      // Sem rede: mantemos o que já estava no mapa e avisamos.
+      // sem rede: mantém o que estava e avisa
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(provider.error!)),
       );
@@ -76,7 +69,7 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
     }
   }
 
-  /// Bottom sheet com o resumo do clube quando se toca num pin.
+  // bottom sheet com o resumo do clube quando se toca num pin
   void _showClubDetails(BuildContext context, Club club) {
     showModalBottomSheet(
       context: context,
@@ -95,12 +88,12 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
               Text('${club.city} • ${club.address}'),
               const SizedBox(height: 8),
               Text('${club.courtCount} campos disponíveis'),
-              // Desportos (ex.: "Padel • Ténis"), só se o clube tiver campos.
+              // desportos do clube, só se tiver campos
               if (club.sports.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(club.sports.map(sportLabel).join(' • ')),
               ],
-              // Preço mais baixo dos campos ativos.
+              // preço mais baixo dos campos
               if (club.minPrice != null) ...[
                 const SizedBox(height: 4),
                 Text('Desde ${club.minPrice!.toStringAsFixed(2)} €/hora'),
@@ -140,7 +133,7 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
         ],
       ),
       body: _buildBody(provider, clubsWithLocation),
-      // Botão para voltar a enquadrar todos os clubes depois de mexer no mapa.
+      // botão para voltar a ver todos os clubes depois de mexer no mapa
       floatingActionButton: clubsWithLocation.isEmpty
           ? null
           : FloatingActionButton.small(
@@ -151,19 +144,18 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
     );
   }
 
-  /// Escolhe o que mostrar: a carregar, erro, ou o mapa (RC9).
+  // escolhe o que mostrar: a carregar, erro ou o mapa
   Widget _buildBody(ClubsProvider provider, List<Club> clubsWithLocation) {
-    // 1) A carregar pela primeira vez (ainda sem dados nenhuns)
+    // a carregar pela primeira vez
     if (provider.isLoading && !provider.hasClubs) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // 2) Erro sem dados para mostrar (ex.: sem rede ao abrir a app)
+    // erro sem dados para mostrar (ex: sem rede)
     if (provider.error != null && !provider.hasClubs) {
       return ErrorView(message: provider.error!, onRetry: provider.loadApproved);
     }
 
-    // 3) Mapa
     final points = clubsWithLocation.map((c) => LatLng(c.lat!, c.lng!)).toList();
 
     return Stack(
@@ -171,8 +163,7 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
-            // Se houver clubes, a câmara começa a enquadrar todos;
-            // senão mostra Portugal inteiro.
+            // se houver clubes começa a mostrar todos, senão mostra portugal
             initialCameraFit: points.isEmpty ? null : _fitFor(points),
             initialCenter: MapConfig.portugalCenter,
             initialZoom: MapConfig.portugalZoom,
@@ -185,8 +176,7 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
                         point: LatLng(club.lat!, club.lng!),
                         width: 50,
                         height: 50,
-                        // topCenter: o bico do pin fica em cima da localização real.
-                        alignment: Alignment.topCenter,
+                        alignment: Alignment.topCenter, // o bico do pin fica na localização certa
                         child: GestureDetector(
                           onTap: () => _showClubDetails(context, club),
                           child: const Icon(
@@ -201,7 +191,7 @@ class _PlayerMapTabState extends State<PlayerMapTab> {
             MapConfig.attribution(),
           ],
         ),
-        // 4) Estado vazio: há mapa mas nenhum clube com localização
+        // aviso quando nenhum clube tem localização
         if (clubsWithLocation.isEmpty)
           const Positioned(
             top: 12,

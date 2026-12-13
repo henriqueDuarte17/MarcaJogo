@@ -1,13 +1,11 @@
-// TESTES UNITÁRIOS (RC11) - validação dos formulários (RC9)
-// Um teste unitário chama uma função e verifica se o resultado é o esperado.
-// Nos Validators: null = campo válido; texto = mensagem de erro.
+// testes das validações dos formulários (null = válido, texto = erro)
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:my_flutter_app/core/validators.dart';
 
 void main() {
-  // group junta testes relacionados (aparecem agrupados no resultado)
+  // group junta os testes parecidos
   group('Validators.notEmpty', () {
     test('dá erro com texto vazio ou só com espaços', () {
       expect(Validators.notEmpty(null), isNotNull);

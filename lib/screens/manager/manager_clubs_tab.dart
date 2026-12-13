@@ -48,7 +48,7 @@ class _ManagerClubsTabState extends State<ManagerClubsTab> {
                         final club = myClubs[index];
                         return ClubCard(
                           club: club,
-                          // Mostra ao gestor se o clube já foi aprovado pelo admin
+                          // mostra se o clube já foi aprovado
                           badge: StatusChip(approved: club.isApproved),
                           onTap: () => context.push('/manager/club/${club.id}'),
                         );

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Conteúdo temporário de um separador que ainda não está feito.
+// conteúdo temporário de uma tab que ainda não está feita
 class TabPlaceholder extends StatelessWidget {
   const TabPlaceholder({
     super.key,

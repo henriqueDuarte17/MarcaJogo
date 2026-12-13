@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/court.dart';
 
-/// Acesso à tabela `courts`.
+// acesso à tabela courts
 class CourtRepository {
   final SupabaseClient _client = Supabase.instance.client;
 
@@ -16,7 +16,7 @@ class CourtRepository {
     return data.map((json) => Court.fromJson(json)).toList();
   }
 
-  /// Criar um novo campo (court)
+  // criar um campo novo
   Future<void> createCourt({
     required String clubId,
     required String name,
@@ -42,9 +42,7 @@ class CourtRepository {
     });
   }
 
-  /// Editar um campo existente (A3: o "U" do CRUD).
-  /// No servidor, a política RLS `courts_update` só deixa o gestor do clube
-  /// (ou o admin) alterar o campo.
+  // editar um campo (só o gestor do clube ou o admin conseguem)
   Future<void> updateCourt({
     required String id,
     required String name,
@@ -56,7 +54,7 @@ class CourtRepository {
     required int slotMinutes,
     String? surface,
   }) async {
-    // .select('id') devolve as linhas alteradas: se vier vazio, o RLS bloqueou.
+    // se não vier nenhuma linha é porque o rls bloqueou
     final rows = await _client
         .from('courts')
         .update({
@@ -77,7 +75,7 @@ class CourtRepository {
     }
   }
 
-  /// Eliminar um campo
+  // eliminar um campo
   Future<void> deleteCourt(String id) async {
     await _client.from('courts').delete().eq('id', id);
   }

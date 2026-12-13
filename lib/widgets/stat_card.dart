@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Cartão com um número grande e uma legenda (indicadores).
+// cartão com um número grande e uma legenda
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,

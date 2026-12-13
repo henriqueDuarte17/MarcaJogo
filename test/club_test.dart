@@ -1,11 +1,10 @@
-// TESTES UNITÁRIOS (RC11) - modelo Club, pesquisa, filtro e ordenação (A4)
+// testes do modelo club, pesquisa, filtro e ordenação
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:my_flutter_app/models/club.dart';
 
-/// Cria um clube de teste a partir de JSON, igual ao que vem do Supabase.
-/// [courts] é a lista de campos do clube (sport, price_per_hour, is_active).
+// cria um clube de teste com um json igual ao do supabase
 Club makeClub(String name, {String city = 'Lisboa', List<Map<String, dynamic>> courts = const []}) {
   return Club.fromJson({
     'id': name,

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/app_notification.dart';
 import '../repositories/notification_repository.dart';
 
-/// Estado do ecrã "Notificações" e do envio pelo admin.
+// estado do ecrã das notificações
 class NotificationsProvider extends ChangeNotifier {
   NotificationsProvider(this._repo);
 
@@ -28,7 +28,7 @@ class NotificationsProvider extends ChangeNotifier {
     }
   }
 
-  /// Envia uma notificação (admin). Se falhar, o erro segue para o ecrã.
+  // envia uma notificação (se der erro o ecrã é que mostra)
   Future<void> send({
     required String title,
     required String body,

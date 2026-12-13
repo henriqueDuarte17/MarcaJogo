@@ -1,7 +1,4 @@
-/// Destino de uma notificação enviada pelo admin.
-/// O "name" de cada valor (todos, jogadores, gestores) é igual ao enum
-/// notif_target da base de dados e também ao nome do TÓPICO do Firebase
-/// em que cada utilizador se regista.
+// para quem vai a notificação (os nomes são iguais aos da bd e aos tópicos do firebase)
 enum NotifTarget {
   todos('Todos'),
   jogadores('Jogadores'),
@@ -11,7 +8,7 @@ enum NotifTarget {
   final String label; // texto mostrado no ecrã
 }
 
-/// Uma linha da tabela `notifications` (mensagens enviadas pelo admin).
+// notificação enviada pelo admin
 class AppNotification {
   final String id;
   final String title;
@@ -33,7 +30,7 @@ class AppNotification {
       title: json['title'] as String,
       body: json['body'] as String,
       target: NotifTarget.values.byName(json['target'] as String),
-      // A BD guarda em UTC; toLocal() converte para a hora do telemóvel.
+      // passa a hora da bd (utc) para a hora do telemóvel
       createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
     );
   }

@@ -5,13 +5,11 @@ import '../../core/validators.dart';
 import '../../models/court.dart';
 import '../../repositories/court_repository.dart';
 
-/// Formulário de campos, usado para CRIAR (um ou vários) e para EDITAR um campo.
-/// - Sem [court]: modo criação (insert; pode criar vários de uma vez).
-/// - Com [court]: modo edição (campos preenchidos e update de um só campo).
+// ecrã para criar campos ou editar um campo
 class CreateCourtScreen extends StatefulWidget {
   final String clubId;
 
-  /// Campo a editar. Se for null, estamos a criar campos novos.
+  // campo a editar (se for null está a criar)
   final Court? court;
 
   const CreateCourtScreen({super.key, required this.clubId, this.court});
@@ -36,7 +34,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   int _quantity = 1;
   String _surface = 'Relva Sintética'; // Valor por defeito para padel
 
-  // Pisos possíveis de cada desporto (os mesmos do menu "Piso / Superfície")
+  // pisos de cada desporto
   static const _padelSurfaces = ['Relva Sintética'];
   static const _tenisSurfaces = ['Piso Duro', 'Relva', 'Terra Batida'];
 
@@ -45,7 +43,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   @override
   void initState() {
     super.initState();
-    // Modo edição: preenche o formulário com os dados atuais do campo.
+    // se estiver a editar preenche com os dados do campo
     final c = widget.court;
     if (c != null) {
       _nameCtrl.text = c.name;
@@ -54,9 +52,9 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
       _closeTimeCtrl.text = c.closeTime;
       _sport = c.sport;
       _isCovered = c.isCovered;
-      // A BD só aceita 60 ou 90; qualquer outro valor passa para 90.
+      // a bd só aceita 60 ou 90
       _slotMinutes = c.slotMinutes == 60 ? 60 : 90;
-      // O menu só aceita pisos da lista; se o guardado não existir, usa o primeiro.
+      // se o piso guardado não estiver na lista usa o primeiro
       final options = _sport == 'padel' ? _padelSurfaces : _tenisSurfaces;
       _surface = options.contains(c.surface) ? c.surface! : options.first;
     }
@@ -82,7 +80,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
       final open = _openTimeCtrl.text.trim();
       final close = _closeTimeCtrl.text.trim();
 
-      // Modo edição: atualiza só este campo e volta para trás.
+      // se estiver a editar atualiza o campo e volta para trás
       if (_isEditing) {
         await CourtRepository().updateCourt(
           id: widget.court!.id,
@@ -269,8 +267,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                             initialValue: _slotMinutes,
                             decoration: const InputDecoration(labelText: 'Duração Slots', prefixIcon: Icon(Icons.timer)),
                             items: const [
-                              // Só 60 ou 90: é o que a base de dados aceita
-                              // (constraint courts_slot_minutes_check).
+                              // só 60 ou 90 porque é o que a bd aceita
                               DropdownMenuItem(value: 60, child: Text('60 mins')),
                               DropdownMenuItem(value: 90, child: Text('90 mins')),
                             ],

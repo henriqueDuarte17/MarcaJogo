@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/club.dart';
 import '../models/court.dart';
 
-/// Cartão de um campo, com preço, horário e botão para ver horários.
+// cartão de um campo com preço, horário e botão para ver horários
 class CourtCard extends StatelessWidget {
   const CourtCard({super.key, required this.court, required this.onViewSlots});
 

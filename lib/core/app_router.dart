@@ -72,24 +72,23 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(
         path: '/home',
         builder: (context, state) {
-          // ?tab=N escolhe o separador inicial (ex.: uma notificação de reserva
-          // abre /home?tab=2, que é o separador "Reservas").
+          // ?tab=N escolhe a tab que abre primeiro
           final tab = int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0;
-          // A key muda quando o endereço muda, para o ecrã abrir no separador pedido.
+          // a key muda com o endereço para abrir na tab certa
           return HomeScreen(key: ValueKey(state.uri.query), initialTab: tab);
         },
       ),
-      // Definições (qualquer perfil com sessão).
+      // ecrã das definições
       GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
       ),
-      // Lista de notificações recebidas (qualquer perfil com sessão).
+      // lista das notificações
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsScreen(),
       ),
-      // Enviar notificação: começa por /admin, por isso só o admin lá chega (RC7).
+      // enviar notificação (só o admin porque começa por /admin)
       GoRoute(
         path: '/admin/send-notification',
         builder: (context, state) => const SendNotificationScreen(),
@@ -139,7 +138,7 @@ GoRouter createRouter(AuthProvider auth) {
         path: '/manager/club/:id/create-court',
         builder: (context, state) => CreateCourtScreen(clubId: state.pathParameters['id']!),
       ),
-      // Editar campo: reutiliza o formulário de criação, que recebe o campo no "extra".
+      // editar campo (usa o mesmo ecrã de criar)
       GoRoute(
         path: '/manager/club/:id/edit-court',
         builder: (context, state) => CreateCourtScreen(
@@ -147,13 +146,12 @@ GoRouter createRouter(AuthProvider auth) {
           court: state.extra as Court,
         ),
       ),
-      // Editar clube: reutiliza o formulário de criação, que recebe o clube no "extra".
+      // editar clube (usa o mesmo ecrã de criar)
       GoRoute(
         path: '/manager/club/:id/edit',
         builder: (context, state) => CreateClubScreen(club: state.extra as Club),
       ),
-      // Escolher a localização no mapa. Como começa por /manager, o redirect
-      // acima já garante que só um gestor lá chega (proteção por perfil, RC7).
+      // escolher a localização do clube no mapa (só gestores)
       GoRoute(
         path: '/manager/pick-location',
         builder: (context, state) => LocationPickerScreen(initial: state.extra as LatLng?),

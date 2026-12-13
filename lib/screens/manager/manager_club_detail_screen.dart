@@ -31,8 +31,7 @@ class ManagerClubDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(club.name),
         actions: [
-          // Abre o formulário em modo edição. Quando o gestor volta,
-          // recarregamos o clube para mostrar os dados atualizados.
+          // abre o editar clube e quando volta recarrega os dados
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Editar Clube',
@@ -71,7 +70,7 @@ class ManagerClubDetailScreen extends StatelessWidget {
                     context.pop(); // Volta à lista de clubes
                   }
                 } catch (e) {
-                  // O ecrã pode ter sido fechado enquanto esperávamos pelo servidor.
+                  // verifica se o ecrã ainda está aberto
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Erro ao eliminar: $e')),
@@ -96,7 +95,7 @@ class ManagerClubDetailScreen extends StatelessWidget {
               StatusChip(approved: club.isApproved),
             ],
           ),
-          // Aviso para clubes antigos sem coordenadas: não aparecem no mapa dos jogadores.
+          // aviso quando o clube não tem localização
           if (club.lat == null || club.lng == null) ...[
             const SizedBox(height: 12),
             Card(
@@ -136,7 +135,7 @@ class ManagerClubDetailScreen extends StatelessWidget {
             ...provider.courts.map((court) => Row(
                   children: [
                     Expanded(child: CourtCard(court: court, onViewSlots: () {})),
-                    // Editar o campo; ao voltar, recarrega a lista de campos.
+                    // editar campo e quando volta recarrega
                     IconButton(
                       icon: const Icon(Icons.edit_outlined, color: Colors.grey),
                       tooltip: 'Editar campo',

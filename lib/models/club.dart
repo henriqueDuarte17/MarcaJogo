@@ -1,8 +1,7 @@
-/// Nome legível de um desporto o valor que esta na base é so tenis ou padel.
+// nome do desporto para mostrar (na bd é só tenis ou padel)
 String sportLabel(String sport) => sport == 'tenis' ? 'Ténis' : 'Padel';
 
-/// Ordenações possíveis da lista de clubes (A4).
-/// Cada opção tem o texto que aparece no menu.
+// opções para ordenar a lista de clubes
 enum ClubSort {
   name('Nome (A-Z)'),
   price('Preço mais baixo');
@@ -11,17 +10,16 @@ enum ClubSort {
   final String label;
 }
 
-/// Devolve uma NOVA lista ordenada (a original não é alterada).
-/// Está fora do ecrã para se poder testar com testes unitários (RC11).
+// devolve uma cópia da lista ordenada (está aqui para dar para testar)
 List<Club> sortClubs(List<Club> clubs, ClubSort sort) {
   final sorted = [...clubs]; // cópia da lista
   switch (sort) {
     case ClubSort.name:
-      // toLowerCase para "alpha" e "Beta" ficarem pela ordem certa
+      // ordena pelo nome sem ligar a maiúsculas
       sorted.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     case ClubSort.price:
       sorted.sort((a, b) {
-        // Clubes sem campos ativos não têm preço: vão para o fim da lista.
+        // clubes sem preço vão para o fim
         if (a.minPrice == null && b.minPrice == null) return 0;
         if (a.minPrice == null) return 1;
         if (b.minPrice == null) return -1;
@@ -31,7 +29,7 @@ List<Club> sortClubs(List<Club> clubs, ClubSort sort) {
   return sorted;
 }
 
-/// Uma linha da tabela `clubs`, já com um resumo dos campos.
+// clube da tabela clubs com um resumo dos campos
 class Club {
   final String id;
   final String name;
@@ -61,8 +59,7 @@ class Club {
     this.minPrice,
   });
 
-  /// O JSON vem de: select('*, courts(sport, price_per_hour, is_active)')
-  /// ou seja, cada clube traz a lista dos seus campos dentro de 'courts'.
+  // converte o json do clube (que traz a lista dos campos em 'courts')
   factory Club.fromJson(Map<String, dynamic> json) {
     final courts = (json['courts'] as List<dynamic>? ?? [])
         .map((c) => c as Map<String, dynamic>)
@@ -87,11 +84,10 @@ class Club {
     );
   }
 
-  /// Filtro por desporto (A4): true se o clube tem pelo menos um campo
-  /// desse desporto. [sport] null significa "todos os desportos".
+  // true se o clube tem esse desporto (null = todos)
   bool hasSport(String? sport) => sport == null || sports.contains(sport);
 
-  /// Pesquisa por texto no nome ou na cidade (A4).
+  // pesquisa pelo nome ou pela cidade
   bool matches(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;

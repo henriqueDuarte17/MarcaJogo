@@ -1,7 +1,4 @@
-// TESTES DE WIDGET
-// Um teste de widget desenha um widget num ecrã "virtual" (sem emulador)
-// e verifica o que aparece e o que acontece quando se toca.
-// Correr com: flutter test
+// testes de widget (desenha o widget sem emulador e verifica o que aparece)
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,8 +7,7 @@ import 'package:my_flutter_app/models/club.dart';
 import 'package:my_flutter_app/widgets/club_card.dart';
 import 'package:my_flutter_app/widgets/state_views.dart';
 
-/// Os widgets precisam de um MaterialApp à volta (tema, textos, etc.).
-/// Esta função evita repetir isso em todos os testes.
+// põe o widget dentro de um MaterialApp para o teste funcionar
 Widget wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
@@ -23,11 +19,11 @@ void main() {
       ErrorView(message: 'Sem ligação', onRetry: () => retried = true),
     ));
 
-    // A mensagem e o botão aparecem no ecrã
+    // a mensagem e o botão aparecem
     expect(find.text('Sem ligação'), findsOneWidget);
     expect(find.text('Tentar de novo'), findsOneWidget);
 
-    // Tocar no botão chama a função onRetry
+    // tocar no botão chama o onRetry
     await tester.tap(find.text('Tentar de novo'));
     await tester.pump(); // desenha o próximo frame
     expect(retried, isTrue);
@@ -46,7 +42,7 @@ void main() {
       (WidgetTester tester) async {
     var tapped = false;
 
-    // Clube criado a partir de JSON igual ao que vem do Supabase
+    // clube criado com um json igual ao do supabase
     final club = Club.fromJson({
       'id': '1',
       'name': 'Clube Teste',

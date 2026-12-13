@@ -63,9 +63,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     }
   }
 
-  /// Alterar o perfil de um utilizador (RC4).
-  /// Só há dois perfis não administrativos, por isso troca um pelo outro.
-  /// O perfil Administrador não se atribui pela app (é criado no backend).
+  // troca o perfil do utilizador entre jogador e gestor
   Future<void> _changeRole(AppUser user) async {
     final newRole = user.role == UserRole.player ? UserRole.manager : UserRole.player;
 
@@ -140,8 +138,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                               '${user.email} • ${user.role.label}${isBlocked ? ' • BLOQUEADO' : ''}',
                               style: isBlocked ? const TextStyle(color: Colors.red) : null,
                             ),
-                            // Os admins não têm ações (não se bloqueiam nem mudam de perfil).
-                            // Para os outros, um menu "⋮" com as duas ações do RC4.
+                            // admins não têm ações, os outros têm o menu de mudar perfil e bloquear
                             trailing: user.role == UserRole.admin
                                 ? const Chip(label: Text('Admin'))
                                 : PopupMenuButton<String>(

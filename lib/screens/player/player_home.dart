@@ -26,7 +26,7 @@ class PlayerHome extends StatelessWidget {
           label: 'Mapa',
           icon: Icons.map_outlined,
           selectedIcon: Icons.map,
-          page: PlayerMapTab(), // mapa com os clubes aprovados (RC10: localização/mapa)
+          page: PlayerMapTab(), // mapa com os clubes aprovados
         ),
         NavTab(
           label: 'Reservas',

@@ -8,8 +8,7 @@ import '../../providers/clubs_provider.dart';
 import '../../widgets/club_card.dart';
 import '../../widgets/state_views.dart';
 
-/// Home do jogador: lista de clubes com pesquisa, filtro por desporto,
-/// ordenação (A4) e pull-to-refresh (RC5).
+// lista de clubes do jogador com pesquisa, filtro e ordenação
 class PlayerClubsTab extends StatefulWidget {
   const PlayerClubsTab({super.key});
 
@@ -20,21 +19,19 @@ class PlayerClubsTab extends StatefulWidget {
 class _PlayerClubsTabState extends State<PlayerClubsTab> {
   String _query = '';
 
-  /// Desporto escolhido nos chips: null = todos, 'padel' ou 'tenis'
-  /// (os mesmos valores do enum sport_type da base de dados).
+  // desporto escolhido (null = todos)
   String? _sport;
 
-  /// Ordenação escolhida no menu.
+  // ordenação escolhida
   ClubSort _sort = ClubSort.name;
 
-  /// Há algum filtro ativo? Serve para escolher a mensagem do estado vazio.
+  // true se houver pesquisa ou filtro ativo
   bool get _hasFilters => _query.trim().isNotEmpty || _sport != null;
 
   @override
   void initState() {
     super.initState();
-    // Só depois de o primeiro frame estar desenhado, para não chamar
-    // notifyListeners() a meio da construção do widget.
+    // carrega os clubes depois de o ecrã estar desenhado
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ClubsProvider>().loadApproved();
     });
@@ -46,8 +43,7 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
     final provider = context.watch<ClubsProvider>();
     final fullName = context.watch<AuthProvider>().user?.name ?? '';
     final firstName = fullName.split(' ').first;
-    // 1) filtra por texto e por desporto, 2) ordena o resultado.
-    // Tudo feito na app com os clubes já carregados (sem novo pedido ao servidor).
+    // filtra pela pesquisa e pelo desporto e depois ordena
     final filtered = sortClubs(
       provider.clubs.where((c) => c.matches(_query) && c.hasSport(_sport)).toList(),
       _sort,
@@ -93,9 +89,9 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
     );
   }
 
-  /// Linha com os chips de desporto (à esquerda) e o menu de ordenação (à direita).
+  // chips do desporto e menu de ordenar
   Widget _buildFilters() {
-    // Opções dos chips: valor guardado em _sport -> texto mostrado.
+    // opções dos chips (valor -> texto)
     const sportOptions = <String?, String>{
       null: 'Todos',
       'padel': 'Padel',
@@ -106,7 +102,7 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
       padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
       child: Row(
         children: [
-          // Os chips fazem scroll na horizontal se não couberem no ecrã.
+          // os chips fazem scroll para o lado se não couberem
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -125,7 +121,7 @@ class _PlayerClubsTabState extends State<PlayerClubsTab> {
               ),
             ),
           ),
-          // Menu de ordenação: mostra a opção atual e abre a lista ao tocar.
+          // menu para escolher a ordenação
           PopupMenuButton<ClubSort>(
             tooltip: 'Ordenar',
             initialValue: _sort,

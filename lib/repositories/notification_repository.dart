@@ -2,14 +2,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/app_notification.dart';
 
-/// Acesso à tabela `notifications` (mensagens do admin, RC6 b).
+// acesso à tabela das notificações
 class NotificationRepository {
   final SupabaseClient _client = Supabase.instance.client;
 
-  /// Notificações que este utilizador pode ver, das mais recentes para as antigas.
-  /// Não filtramos aqui por perfil: é a política RLS `notifications_select`
-  /// que só devolve as dirigidas a "todos" ou ao perfil de quem pede
-  /// (o admin vê todas).
+  // vai buscar as notificações (o rls já só devolve as do perfil do utilizador)
   Future<List<AppNotification>> fetchNotifications() async {
     final data = await _client
         .from('notifications')
@@ -19,10 +16,7 @@ class NotificationRepository {
     return data.map((json) => AppNotification.fromJson(json)).toList();
   }
 
-  /// Grava uma notificação nova (só o admin consegue: política
-  /// `notifications_insert_admin`). O envio push NÃO é feito aqui:
-  /// um Database Webhook do Supabase deteta esta nova linha e chama a
-  /// Edge Function `send-push`, que envia para o tópico do Firebase.
+  // grava a notificação na bd e o webhook do supabase é que envia o push
   Future<void> sendNotification({
     required String title,
     required String body,

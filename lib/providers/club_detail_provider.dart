@@ -5,8 +5,7 @@ import '../models/court.dart';
 import '../repositories/club_repository.dart';
 import '../repositories/court_repository.dart';
 
-/// Estado de UM ecrã (o detalhe de um clube). É criado quando se abre o ecrã
-/// e descartado quando se sai, por isso não fica com dados de outro clube.
+// estado do detalhe de um clube (é criado ao abrir o ecrã e apagado ao sair)
 class ClubDetailProvider extends ChangeNotifier {
   ClubDetailProvider(this._clubs, this._courts, this.clubId);
 

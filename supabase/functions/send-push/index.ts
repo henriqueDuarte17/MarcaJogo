@@ -1,7 +1,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// Formato do pedido que o Database Webhook envia
+// formato do pedido que o webhook envia
 type WebhookPayload = {
   type: "INSERT" | "UPDATE" | "DELETE";
   table: string;
@@ -9,15 +9,14 @@ type WebhookPayload = {
   old_record: Record<string, unknown> | null;
 };
 
-// Cliente com a chave de serviço: pode ler o fcm_token do gestor
-// (só corre no servidor, nunca na app).
+// cliente com a chave de serviço para conseguir ler o token do gestor
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
 Deno.serve(async (req) => {
-  // 1) Só aceitamos pedidos dos nossos webhooks
+  // só aceita pedidos que tragam o segredo dos webhooks
   if (req.headers.get("x-webhook-secret") !== Deno.env.get("WEBHOOK_SECRET")) {
     return new Response("Não autorizado", { status: 401 });
   }
@@ -38,9 +37,9 @@ Deno.serve(async (req) => {
   }
 });
 
-// (a) Notificação automática: nova reserva -> gestor do clube
+// nova reserva -> envia notificação ao gestor do clube
 async function notifyManagerOfNewBooking(booking: Record<string, unknown>) {
-  // Campo -> clube -> perfil do gestor (para obter o fcm_token)
+  // vai buscar o campo, o clube e o token do gestor
   const { data: court, error } = await supabase
     .from("courts")
     .select("name, clubs(name, profiles(fcm_token))")
@@ -53,7 +52,7 @@ async function notifyManagerOfNewBooking(booking: Record<string, unknown>) {
   const token = club?.profiles?.fcm_token as string | null;
   if (!token) return; // o gestor não tem a app com sessão iniciada
 
-  // Data/hora da reserva na hora de Portugal, ex.: "14/12, 18:30"
+  // data e hora da reserva na hora de portugal
   const when = new Date(booking.start_time as string).toLocaleString("pt-PT", {
     timeZone: "Europe/Lisbon",
     day: "2-digit",
@@ -68,12 +67,12 @@ async function notifyManagerOfNewBooking(booking: Record<string, unknown>) {
       title: "Nova reserva",
       body: `${court.name} (${club.name}) - ${when}`,
     },
-    // "route" diz à app que ecrã abrir: separador Reservas do gestor
+    // route diz à app que ecrã abrir (tab das reservas)
     data: { route: "/home?tab=2" },
   });
 }
 
-// (b) Notificação do admin -> tópico escolhido
+// notificação do admin -> envia para o tópico escolhido
 async function sendAdminNotification(n: Record<string, unknown>) {
   await sendFcm({
     topic: n.target as string, // "todos" | "jogadores" | "gestores"
@@ -82,9 +81,7 @@ async function sendAdminNotification(n: Record<string, unknown>) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Envio pelo Firebase Cloud Messaging (API HTTP v1)
-// ---------------------------------------------------------------------------
+// envio pelo firebase cloud messaging
 
 type FcmMessage = {
   token?: string;
@@ -112,13 +109,12 @@ async function sendFcm(message: FcmMessage) {
   );
 
   if (!res.ok) {
-    // Ex.: token antigo (app desinstalada). Registamos e seguimos.
+    // se der erro (ex.: token antigo) só regista no log
     console.error("Erro FCM:", res.status, await res.text());
   }
 }
 
-// O Firebase pede um "access token" do Google. Obtém-se assinando um JWT
-// com a chave privada da conta de serviço e trocando-o no servidor do Google.
+// obtém o access token do google assinando um jwt com a chave da conta de serviço
 async function getGoogleAccessToken(sa: {
   client_email: string;
   private_key: string;
@@ -134,7 +130,7 @@ async function getGoogleAccessToken(sa: {
   };
   const unsigned = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(claims))}`;
 
-  // Converter a chave PEM ("-----BEGIN PRIVATE KEY-----...") para o formato do WebCrypto
+  // converte a chave privada para o formato que o webcrypto aceita
   const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey(
