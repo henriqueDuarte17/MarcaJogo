@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../models/app_user.dart';
+import '../models/club.dart';
 import '../models/court.dart';
 import '../providers/auth_provider.dart';
 import '../providers/club_detail_provider.dart';
@@ -12,6 +14,7 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/manager/create_club_screen.dart';
 import '../screens/manager/create_court_screen.dart';
+import '../screens/manager/location_picker_screen.dart';
 import '../screens/manager/manager_club_detail_screen.dart';
 import '../screens/player/club_detail_screen.dart';
 import '../screens/player/court_booking_screen.dart';
@@ -107,6 +110,17 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(
         path: '/manager/club/:id/create-court',
         builder: (context, state) => CreateCourtScreen(clubId: state.pathParameters['id']!),
+      ),
+      // Editar clube: reutiliza o formulário de criação, que recebe o clube no "extra".
+      GoRoute(
+        path: '/manager/club/:id/edit',
+        builder: (context, state) => CreateClubScreen(club: state.extra as Club),
+      ),
+      // Escolher a localização no mapa. Como começa por /manager, o redirect
+      // acima já garante que só um gestor lá chega (proteção por perfil, RC7).
+      GoRoute(
+        path: '/manager/pick-location',
+        builder: (context, state) => LocationPickerScreen(initial: state.extra as LatLng?),
       ),
     ],
   );

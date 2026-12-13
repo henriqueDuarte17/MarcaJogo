@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../shared/profile_tab.dart';
 import '../shared/role_shell.dart';
-import '../shared/tab_placeholders.dart';
 import 'player_bookings_tab.dart';
 import 'player_clubs_tab.dart';
+import 'player_map_tab.dart';
 
 class PlayerHome extends StatelessWidget {
   const PlayerHome({super.key});
@@ -23,7 +23,7 @@ class PlayerHome extends StatelessWidget {
           label: 'Mapa',
           icon: Icons.map_outlined,
           selectedIcon: Icons.map,
-          page: TabPlaceholder(title: 'Mapa de clubes', icon: Icons.map_outlined),
+          page: PlayerMapTab(), // mapa com os clubes aprovados (RC10: localização/mapa)
         ),
         NavTab(
           label: 'Reservas',

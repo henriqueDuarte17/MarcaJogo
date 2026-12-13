@@ -31,6 +31,15 @@ class ManagerClubDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(club.name),
         actions: [
+          // Abre o formulário em modo edição. Quando o gestor volta,
+          // recarregamos o clube para mostrar os dados atualizados.
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: 'Editar Clube',
+            onPressed: () => context
+                .push('/manager/club/${club.id}/edit', extra: club)
+                .then((_) => provider.load()),
+          ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
             tooltip: 'Eliminar Clube',
@@ -62,6 +71,8 @@ class ManagerClubDetailScreen extends StatelessWidget {
                     context.pop(); // Volta à lista de clubes
                   }
                 } catch (e) {
+                  // O ecrã pode ter sido fechado enquanto esperávamos pelo servidor.
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Erro ao eliminar: $e')),
                   );
@@ -85,6 +96,19 @@ class ManagerClubDetailScreen extends StatelessWidget {
               StatusChip(approved: club.isApproved),
             ],
           ),
+          // Aviso para clubes antigos sem coordenadas: não aparecem no mapa dos jogadores.
+          if (club.lat == null || club.lng == null) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: const ListTile(
+                leading: Icon(Icons.location_off),
+                title: Text('Sem localização definida'),
+                subtitle: Text(
+                    'Os jogadores não veem este clube no mapa. Toca no lápis para escolher a localização.'),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
