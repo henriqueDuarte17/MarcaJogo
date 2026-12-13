@@ -81,6 +81,12 @@ class _ProfileTabState extends State<ProfileTab> {
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () => context.push('/notifications'),
           ),
+          // Abre o ecrã de Definições (tema, password, sobre)
+          IconButton(
+            tooltip: 'Definições',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
           IconButton(
             tooltip: 'Terminar Sessão',
             icon: const Icon(Icons.logout, color: Colors.redAccent),

@@ -2,12 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/validators.dart';
+import '../../models/court.dart';
 import '../../repositories/court_repository.dart';
 
+/// Formulário de campos, usado para CRIAR (um ou vários) e para EDITAR um campo.
+/// - Sem [court]: modo criação (insert; pode criar vários de uma vez).
+/// - Com [court]: modo edição (campos preenchidos e update de um só campo).
 class CreateCourtScreen extends StatefulWidget {
   final String clubId;
 
-  const CreateCourtScreen({super.key, required this.clubId});
+  /// Campo a editar. Se for null, estamos a criar campos novos.
+  final Court? court;
+
+  const CreateCourtScreen({super.key, required this.clubId, this.court});
 
   @override
   State<CreateCourtScreen> createState() => _CreateCourtScreenState();
@@ -29,6 +36,32 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   int _quantity = 1;
   String _surface = 'Relva Sintética'; // Valor por defeito para padel
 
+  // Pisos possíveis de cada desporto (os mesmos do menu "Piso / Superfície")
+  static const _padelSurfaces = ['Relva Sintética'];
+  static const _tenisSurfaces = ['Piso Duro', 'Relva', 'Terra Batida'];
+
+  bool get _isEditing => widget.court != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Modo edição: preenche o formulário com os dados atuais do campo.
+    final c = widget.court;
+    if (c != null) {
+      _nameCtrl.text = c.name;
+      _priceCtrl.text = c.pricePerHour.toString();
+      _openTimeCtrl.text = c.openTime;
+      _closeTimeCtrl.text = c.closeTime;
+      _sport = c.sport;
+      _isCovered = c.isCovered;
+      // A BD só aceita 60 ou 90; qualquer outro valor passa para 90.
+      _slotMinutes = c.slotMinutes == 60 ? 60 : 90;
+      // O menu só aceita pisos da lista; se o guardado não existir, usa o primeiro.
+      final options = _sport == 'padel' ? _padelSurfaces : _tenisSurfaces;
+      _surface = options.contains(c.surface) ? c.surface! : options.first;
+    }
+  }
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -48,6 +81,27 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
       final price = double.parse(_priceCtrl.text.trim().replaceAll(',', '.'));
       final open = _openTimeCtrl.text.trim();
       final close = _closeTimeCtrl.text.trim();
+
+      // Modo edição: atualiza só este campo e volta para trás.
+      if (_isEditing) {
+        await CourtRepository().updateCourt(
+          id: widget.court!.id,
+          name: baseName,
+          sport: _sport,
+          isCovered: _isCovered,
+          pricePerHour: price,
+          openTime: open,
+          closeTime: close,
+          slotMinutes: _slotMinutes,
+          surface: _surface,
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Campo atualizado!')),
+        );
+        context.pop();
+        return;
+      }
 
       // criar os campos em ciclo, consoante a quantidade selecionada
       for (int i = 1; i <= _quantity; i++) {
@@ -77,8 +131,9 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
       );
       context.pop(); // Voltar ao detalhe do clube
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro ao criar campo(s): $e')),
+        SnackBar(content: Text('Erro ao gravar campo(s): $e')),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -88,7 +143,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Adicionar Campos')),
+      appBar: AppBar(title: Text(_isEditing ? 'Editar Campo' : 'Adicionar Campos')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -113,7 +168,9 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                             validator: (v) => Validators.notEmpty(v, field: 'Nome'),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        // A quantidade só faz sentido ao criar (na edição é sempre 1 campo).
+                        if (!_isEditing) const SizedBox(width: 16),
+                        if (!_isEditing)
                         Expanded(
                           flex: 1,
                           child: TextFormField(
@@ -212,9 +269,10 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                             initialValue: _slotMinutes,
                             decoration: const InputDecoration(labelText: 'Duração Slots', prefixIcon: Icon(Icons.timer)),
                             items: const [
+                              // Só 60 ou 90: é o que a base de dados aceita
+                              // (constraint courts_slot_minutes_check).
                               DropdownMenuItem(value: 60, child: Text('60 mins')),
                               DropdownMenuItem(value: 90, child: Text('90 mins')),
-                              DropdownMenuItem(value: 120, child: Text('120 mins')),
                             ],
                             onChanged: (val) => setState(() => _slotMinutes = val!),
                           ),
@@ -256,7 +314,7 @@ class _CreateCourtScreenState extends State<CreateCourtScreen> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Guardar Campo(s)'),
+                          : Text(_isEditing ? 'Guardar Alterações' : 'Guardar Campo(s)'),
                     ),
                   ],
                 ),

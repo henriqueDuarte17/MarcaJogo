@@ -27,7 +27,8 @@ Future<void> main() async {
   // Inicializa a formatação de datas em português
   await initializeDateFormatting('pt_PT', null);
   
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  // publishableKey = a chave pública (anon) do Supabase; o nome "anonKey" ficou obsoleto.
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
 
   // Firebase: usado SÓ para as notificações push (RC6).
   // Lê a configuração do android/app/google-services.json.

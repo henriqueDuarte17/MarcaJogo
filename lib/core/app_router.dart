@@ -22,6 +22,7 @@ import '../screens/player/club_detail_screen.dart';
 import '../screens/player/court_booking_screen.dart';
 import '../screens/shared/home_screen.dart';
 import '../screens/shared/notifications_screen.dart';
+import '../screens/shared/settings_screen.dart';
 import '../screens/shared/profile_tab.dart'; // O PlaceholderScreen foi movido para dentro do profile_tab.dart
 import '../screens/shared/splash_screen.dart';
 
@@ -78,6 +79,11 @@ GoRouter createRouter(AuthProvider auth) {
           return HomeScreen(key: ValueKey(state.uri.query), initialTab: tab);
         },
       ),
+      // Definições (qualquer perfil com sessão).
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
       // Lista de notificações recebidas (qualquer perfil com sessão).
       GoRoute(
         path: '/notifications',
@@ -132,6 +138,14 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(
         path: '/manager/club/:id/create-court',
         builder: (context, state) => CreateCourtScreen(clubId: state.pathParameters['id']!),
+      ),
+      // Editar campo: reutiliza o formulário de criação, que recebe o campo no "extra".
+      GoRoute(
+        path: '/manager/club/:id/edit-court',
+        builder: (context, state) => CreateCourtScreen(
+          clubId: state.pathParameters['id']!,
+          court: state.extra as Court,
+        ),
       ),
       // Editar clube: reutiliza o formulário de criação, que recebe o clube no "extra".
       GoRoute(

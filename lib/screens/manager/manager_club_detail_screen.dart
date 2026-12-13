@@ -136,6 +136,14 @@ class ManagerClubDetailScreen extends StatelessWidget {
             ...provider.courts.map((court) => Row(
                   children: [
                     Expanded(child: CourtCard(court: court, onViewSlots: () {})),
+                    // Editar o campo; ao voltar, recarrega a lista de campos.
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined, color: Colors.grey),
+                      tooltip: 'Editar campo',
+                      onPressed: () => context
+                          .push('/manager/club/${club.id}/edit-court', extra: court)
+                          .then((_) => provider.load()),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.delete, color: Colors.grey),
                       tooltip: 'Eliminar campo',
